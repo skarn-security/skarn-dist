@@ -1,5 +1,5 @@
 '\" t
-.TH "SKARN-GUARD" "1" "2026-06-23" "skarn 0.38.0" "Skarn Manual"
+.TH "SKARN-GUARD" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
 .SH NAME
 skarn\-guard \- Pre\-execution hook: read an event on stdin, emit a verdict
 .SH SYNOPSIS
@@ -23,94 +23,95 @@ build. guard accept records a flagged finding as a false positive so the guard
 stops flagging it. guard report counts an sdk window by runtime.
 .PP
 Control the real\-time pre\-execution hook used for editor/agent integration
-with Claude Code, Cursor, Codex CLI, Copilot CLI, Gemini CLI, Grok Build, the
-Antigravity CLI, Kimi Code, Cline, and the Kiro CLI. report reads the guard's
-own audit log rather than an event. It summarizes the flagged calls per
-assistant (verdicts, top rules, latency, the most recent denies), states what
-enforcing that window would have cost in blocks per day and prompts per day,
-and prints the enforce flip once the window spans at least five days with zero
-denies; for a host wired by skarn setup, that flip is a skarn setup \-\-update
-\-\-mode enforce command, which leaves plugin\-installed hooks in audit. That
-command flips the user\-scope hooks only, which for Copilot in Code are the
-profile hook files, so for every host setup wires at project scope the text
-output adds the skarn setup \-\-update \-\-agent <agent> \-\-scope project
-\-\-mode enforce run for a project's hook file: under Copilot in Code it names
-\-\-agent copilot and a folder project's .github/hooks/skarn.json, the file
-Code on macOS was observed running, and for Cline it names a repository's
-\&.clinerules/hooks and adds the hand edit for ~/.cline/hooks. Run at a terminal
-it reads one thing more, your own per\-user hook configs, so it can name a
-hook that has fallen behind this build once per release; piped or as json it
-skips those configs, and reads the Copilot in Code hook configuration only to
-find the expected Code log, as described below. The guard logs only flagged
-calls, so every count and every rate report prints is over flagged actions,
-never over all traffic. accept closes that loop. An audit record whose top
-finding carries a secret gets a fingerprint, the same secret\-scoped key check
-writes to SARIF partialFingerprints, and a value fingerprint that names the
-value alone. report prints the accept command with the value fingerprint under
-each such deny, and `skarn guard accept <fingerprint>` records the value as a
-false positive, so every rule that fires on that value stops flagging it on
-any call, check included. A PII finding gets no value fingerprint, so its
-accept line carries the rule fingerprint and covers that rule only. A
-secret\-less deny \- a structural egress detector, a typosquat, a chain \-
-carries no fingerprint and no accept line. Only the highest\-severity finding
-of a call carries the fingerprint, so a call hiding several distinct secrets
-peels one accept at a time. In the log record, the tool name is screened
-first, as \-\-log describes, and a value found in the call is then masked
-wherever the record's working directory, session id or a kept tool name copies
-it. The command\-line password detector, which reports a password passed to a
-database, directory, file\-share or registry client in a shell tool call, and
-the structural egress detectors are built into the engine rather than the rule
-pack. The egress detectors tier themselves. An egress whose whole payload is
-visible in the command itself is held at the ask tier: a bare request, a
-literal body, or query parameters, with no file sent, no credential store
-named, no earlier secret read in the same call, and no payload bytes the
-command text does not show. A command substitution, an environment expansion,
-a shell redirect, a form read, or a pipe feeding the target all keep the deny,
-and so does a payload carrying a recognized credential file or upload form, a
-co\-detected secret, or recon earlier in the same call, with one exception. A
-dynamic payload is reported at high rather than critical when its command
-names at least one URL, every destination, proxy and connection override it
-names (\-x, \-\-proxy, \-\-socks*, \-\-connect\-to, \-\-resolve, \-\-dns\-*,
-\-\-interface, a *_proxy variable on the command line) is a loopback literal
-(localhost, 127.x.x.x in canonical octets, ::1, 0.0.0.0), every command
-substitution in it is a plain local read (printenv, env, cat and the like with
-no pipe or nested command), and every stage of the pipeline is a known network
-client or a known local filter with no config variable, unix socket, URL file
-or unknown command; it is reported at high because a proxy variable inherited
-from the environment, an HTTP redirect (\-L is not read as a reason to keep
-critical) or a local forwarder can still carry the payload off the machine
-with nothing in the command to show it. That finding never disappears, enforce
-mode asks on it as on any other high finding, and a formed chain still denies.
-A detection rule that stops at its regex work limit on a tool input has not
-read the rest of it, so the guard floors that call the way it floors input it
-cannot fully classify: ask, deny under \-\-strict, with a reason that names
-the work limit when the floor raised the verdict (the truncation reason wins
-when both apply), answered through each host's own ask channel or its
-documented degradation. A read of a dotenv file larger than the 4 MiB the
-guard reads before the call floors the same way on Claude Code, the Copilot
-CLI and Copilot in Code when the lines the read asks for are not all inside
-those bytes, and on VS Code Copilot Chat a read_file of such a file floors
-whatever lines it asks for, with a reason that says the file is larger than
-the guard reads; a read the guard loads nothing for (a missing, empty or
-binary file, or a path the guard declines to open) keeps its verdict. A call
-that removes, downgrades, silences or edits the skarn hook, on a hook file of
-any supported assistant, is reported as agent\-hook\-removal: a removal, a
-downgrade or a silencing is denied when the hook file the guard reads proves
-the effect, and every other such call floors the same way. A shell command
-that names a credential file and runs a program whose name is computed at run
-time is reported as unresolved\-program\-exfiltration and floors the same way.
-Ask means a real approval prompt on the primary shell surfaces (Claude Code
-PreToolUse outside bypassPermissions and dontAsk, Copilot preToolUse on both
-the CLI and VS Code, Cursor shell and MCP hooks) and a block on the channels
-with no ask (Codex, Claude Code PermissionRequest, Copilot permissionRequest,
-Cursor file\-read events, Gemini, Grok Build, the Antigravity CLI, Kimi Code,
-Cline, the Kiro CLI). Both subverbs are ungated: report reads the log, the
-Copilot in Code hook configuration, plus your own hook configs at a terminal,
-and accept writes only a file. With no \-\-log and no SKARN_GUARD_LOG, report
-lists guard\-copilot\-code\-audit.jsonl when that log exists, and before it
-exists when a Code profile hook logs there and the report covers copilot\-code
-(no \-\-agent, or \-\-agent copilot\-code), reading the profile hook files and
-the layers doctor reads with them to find out; when no expected log exists yet
+with Claude Code, Grok Build (formerly Cursor), Codex CLI, Copilot CLI, Gemini
+CLI, Grok Build CLI, the Antigravity CLI, Kimi Code, Cline, and the Kiro CLI.
+report reads the guard's own audit log rather than an event. It summarizes the
+flagged calls per assistant (verdicts, top rules, latency, the most recent
+denies), states what enforcing that window would have cost in blocks per day
+and prompts per day, and prints the enforce flip once the window spans at
+least five days with zero denies; for a host wired by skarn setup, that flip
+is a skarn setup \-\-update \-\-mode enforce command, which leaves
+plugin\-installed hooks in audit. That command flips the user\-scope hooks
+only, which for Copilot in Code are the profile hook files, so for every host
+setup wires at project scope the text output adds the skarn setup \-\-update
+\-\-agent <agent> \-\-scope project \-\-mode enforce run for a project's hook
+file: under Copilot in Code it names \-\-agent copilot and a folder project's
+\&.github/hooks/skarn.json, the file Code on macOS was observed running, and for
+Cline it names a repository's .clinerules/hooks and adds the hand edit for
+~/.cline/hooks. Run at a terminal it reads one thing more, your own per\-user
+hook configs, so it can name a hook that has fallen behind this build once per
+release; piped or as json it skips those configs, and reads the Copilot in
+Code hook configuration only to find the expected Code log, as described
+below. The guard logs only flagged calls, so every count and every rate report
+prints is over flagged actions, never over all traffic. accept closes that
+loop. An audit record whose top finding carries a secret gets a fingerprint,
+the same secret\-scoped key check writes to SARIF partialFingerprints, and a
+value fingerprint that names the value alone. report prints the accept command
+with the value fingerprint under each such deny, and `skarn guard accept
+<fingerprint>` records the value as a false positive, so every rule that fires
+on that value stops flagging it on any call, check included. A PII finding
+gets no value fingerprint, so its accept line carries the rule fingerprint and
+covers that rule only. A secret\-less deny \- a structural egress detector, a
+typosquat, a chain \- carries no fingerprint and no accept line. Only the
+highest\-severity finding of a call carries the fingerprint, so a call hiding
+several distinct secrets peels one accept at a time. In the log record, the
+tool name is screened first, as \-\-log describes, and a value found in the
+call is then masked wherever the record's working directory, session id or a
+kept tool name copies it. The command\-line password detector, which reports a
+password passed to a database, directory, file\-share or registry client in a
+shell tool call, and the structural egress detectors are built into the engine
+rather than the rule pack. The egress detectors tier themselves. An egress
+whose whole payload is visible in the command itself is held at the ask tier:
+a bare request, a literal body, or query parameters, with no file sent, no
+credential store named, no earlier secret read in the same call, and no
+payload bytes the command text does not show. A command substitution, an
+environment expansion, a shell redirect, a form read, or a pipe feeding the
+target all keep the deny, and so does a payload carrying a recognized
+credential file or upload form, a co\-detected secret, or recon earlier in the
+same call, with one exception. A dynamic payload is reported at high rather
+than critical when its command names at least one URL, every destination,
+proxy and connection override it names (\-x, \-\-proxy, \-\-socks*,
+\-\-connect\-to, \-\-resolve, \-\-dns\-*, \-\-interface, a *_proxy variable on
+the command line) is a loopback literal (localhost, 127.x.x.x in canonical
+octets, ::1, 0.0.0.0), every command substitution in it is a plain local read
+(printenv, env, cat and the like with no pipe or nested command), and every
+stage of the pipeline is a known network client or a known local filter with
+no config variable, unix socket, URL file or unknown command; it is reported
+at high because a proxy variable inherited from the environment, an HTTP
+redirect (\-L is not read as a reason to keep critical) or a local forwarder
+can still carry the payload off the machine with nothing in the command to
+show it. That finding never disappears, enforce mode asks on it as on any
+other high finding, and a formed chain still denies. A detection rule that
+stops at its regex work limit on a tool input has not read the rest of it, so
+the guard floors that call the way it floors input it cannot fully classify:
+ask, deny under \-\-strict, with a reason that names the work limit when the
+floor raised the verdict (the truncation reason wins when both apply),
+answered through each host's own ask channel or its documented degradation. A
+read of a dotenv file larger than the 4 MiB the guard reads before the call
+floors the same way on Claude Code, the Copilot CLI and Copilot in Code when
+the lines the read asks for are not all inside those bytes, and on VS Code
+Copilot Chat a read_file of such a file floors whatever lines it asks for,
+with a reason that says the file is larger than the guard reads; a read the
+guard loads nothing for (a missing, empty or binary file, or a path the guard
+declines to open) keeps its verdict. A call that removes, downgrades, silences
+or edits the skarn hook, on a hook file of any supported assistant, is
+reported as agent\-hook\-removal: a removal, a downgrade or a silencing is
+denied when the hook file the guard reads proves the effect, and every other
+such call floors the same way. A shell command that names a credential file
+and runs a program whose name is computed at run time is reported as
+unresolved\-program\-exfiltration and floors the same way. Ask means a real
+approval prompt on the primary shell surfaces (Claude Code PreToolUse outside
+bypassPermissions and dontAsk, Copilot preToolUse on both the CLI and VS Code,
+Cursor shell and MCP hooks) and a block on the channels with no ask (Codex,
+Claude Code PermissionRequest, Copilot permissionRequest, Cursor file\-read
+events, Gemini, Grok Build CLI, the Antigravity CLI, Kimi Code, Cline, the
+Kiro CLI). Both subverbs are ungated: report reads the log, the Copilot in
+Code hook configuration, plus your own hook configs at a terminal, and accept
+writes only a file. With no \-\-log and no SKARN_GUARD_LOG, report lists
+guard\-copilot\-code\-audit.jsonl when that log exists, and before it exists
+when a Code profile hook logs there and the report covers copilot\-code (no
+\-\-agent, or \-\-agent copilot\-code), reading the profile hook files and the
+layers doctor reads with them to find out; when no expected log exists yet
 beside such a profile, the text output names skarn doctor and one flagged Code
 action as the next step, not skarn setup \-\-update. On a flagged call the
 guard consults the personal accepted\-findings baseline it shares with check
@@ -153,8 +154,8 @@ call gets there.
 \fB\-\-agent\fR \fIname\fR
 Hook host. By default, auto\-detect from the event shape. Pass codex for Codex
 CLI and copilot for Copilot CLI: both send Claude\-shaped events that skarn
-cannot tell apart from Claude's. Gemini CLI, Grok Build, the Antigravity CLI,
-Kimi Code and Cline each send a payload key no other host sends, so they
+cannot tell apart from Claude's. Gemini CLI, Grok Build CLI, the Antigravity
+CLI, Kimi Code and Cline each send a payload key no other host sends, so they
 auto\-detect too, and the shipped configs pin them anyway. On Kimi Code that
 pin is load\-bearing rather than uniform policy: a host embedding kimi's older
 hook engine sends no client_type, and its Claude\-shaped prompt event then
@@ -166,7 +167,7 @@ event and a V2 tool event that of a Copilot CLI one, so pass kiro, as every
 shipped Kiro entry does; without the pin a Kiro event reaches an adapter that
 leaves it unscanned or answers in a shape Kiro ignores, and in enforce an
 unpinned V2 tool event is refused as unparseable, which blocks every tool
-call. Grok Build is the one host that overrides an explicit pin: an event
+call. Grok Build CLI is the one host that overrides an explicit pin: an event
 delivered by grok's own hook runner is scanned by the grok adapter even where
 the invoking config pins another host, because grok runs Claude\-config and
 Cursor\-config hooks with its own payload dialect. With \-\-self\-test, all
@@ -335,7 +336,7 @@ Event	Fires on	Enforce	Shipped
 \&PostToolBatch	\&tool result batch	\&deny	\&yes
 \&Stop	\&response end	\&advises only	\&yes
 .TE
-.SS "Cursor"
+.SS "Grok Build (formerly Cursor)"
 Audit mode is silent. beforeReadFile is gated only under \-\-strict, which the
 shipped config passes on that event alone. In enforce an unparseable event
 exits 2 and an input the guard cannot fully classify asks (denies under
@@ -411,7 +412,7 @@ Event	Fires on	Enforce	Shipped
 \&BeforeAgent	\&submitted prompt	\&deny	\&yes
 \&AfterTool	\&tool result	\&deny	\&opt\-in
 .TE
-.SS "Grok Build"
+.SS "Grok Build CLI"
 Audit mode is silent. The snake_case rows are how grok's stdin spells the
 three PascalCase events, and they fire wherever those are wired. Grok also
 runs the hooks in the Claude and Cursor configs, and the guard routes those
@@ -535,13 +536,67 @@ Documents is the literal folder joined to HOME; CLINE_DIR does not move it.
 Setup writes only this user directory to avoid duplicate CLI invocations,
 using executable PreToolUse and UserPromptSubmit files on POSIX or
 PreToolUse.ps1 and UserPromptSubmit.ps1 on Windows. Doctor reports each file
-as part of the four peer directories.
+as part of the four peer directories. Vet reads each file whose name a loader
+for this directory accepts, whether or not it is executable: the extension
+accepts the exact names TaskStart, TaskResume, TaskCancel, TaskComplete,
+PreToolUse, PostToolUse, UserPromptSubmit, Notification, and PreCompact,
+extensionless on macOS and Linux and with .ps1 on Windows, and the SDK accepts
+TaskStart, TaskResume, TaskCancel, TaskComplete, TaskError, PreToolUse,
+PostToolUse, UserPromptSubmit, PreCompact, and SessionShutdown,
+case\-insensitively, with no extension or one of .sh, .bash, .zsh, .js, .mjs,
+\&.cjs, .ts, .mts, .cts, .py, and .ps1; vet rates each logical line, joining
+physical lines through a backslash, backtick, or open\-quote continuation, an
+unclosed Python bracket, or a trailing pipe, |&, or &&, and reports
+<file>:L<n> using the first physical line number; it inspects each path
+component, follows local links, and refuses network targets with
+NetworkPathRefused, reporting SymlinkLoop after eight links along the whole
+path, the links that reach the hook directory included, and NotARegularFile
+for a non\-regular file; it rates the first 16 KiB and reports
+HookScriptTruncated for a longer file, counts physical lines only in that
+prefix, including comments and blanks, and rates the first 256 physical lines
+with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
+logical line at either limit, but does not rate Python or JavaScript
+exfiltration through its own standard library with no shell\-shaped string, or
+a command assembled from string literals split across lines or joined with +.
+A JavaScript line whose code starts with // is a comment; a trailing or block
+comment is still rated. A hook file that is the same file as a credential
+store at its default location, which vet reads stat\-only, is never read and
+is reported as ClineOverrideAlias, and so is every hook while a credential
+store exists that vet cannot identify; a store relocated by an override never
+stops a hook from being rated. The Cline extension resolves Documents through
+the operating system (the Windows Documents folder, the Linux XDG documents
+directory), so when that folder is redirected or localized, vet reads this
+literal path and not the folder the extension loads.
 .TP
 \fB~/.cline/hooks/\fR
 Cline's CLI\-only user hook directory, relocated to <CLINE_DIR>/hooks when
 CLINE_DIR is set. Doctor reads it as a peer of the shared user and two
 workspace directories. Setup never writes here, because the CLI also reads
-~/Documents/Cline/Hooks/ and would run duplicate hooks.
+~/Documents/Cline/Hooks/ and would run duplicate hooks. Vet reads each file
+whose name a loader for this directory accepts, whether or not it is
+executable: the SDK accepts TaskStart, TaskResume, TaskCancel, TaskComplete,
+TaskError, PreToolUse, PostToolUse, UserPromptSubmit, PreCompact, and
+SessionShutdown, case\-insensitively, with no extension or one of .sh, .bash,
+\&.zsh, .js, .mjs, .cjs, .ts, .mts, .cts, .py, and .ps1; vet rates each logical
+line, joining physical lines through a backslash, backtick, or open\-quote
+continuation, an unclosed Python bracket, or a trailing pipe, |&, or &&, and
+reports <file>:L<n> using the first physical line number; it inspects each
+path component, follows local links, and refuses network targets with
+NetworkPathRefused, reporting SymlinkLoop after eight links along the whole
+path, the links that reach the hook directory included, and NotARegularFile
+for a non\-regular file; it rates the first 16 KiB and reports
+HookScriptTruncated for a longer file, counts physical lines only in that
+prefix, including comments and blanks, and rates the first 256 physical lines
+with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
+logical line at either limit, but does not rate Python or JavaScript
+exfiltration through its own standard library with no shell\-shaped string, or
+a command assembled from string literals split across lines or joined with +.
+A JavaScript line whose code starts with // is a comment; a trailing or block
+comment is still rated. A hook file that is the same file as a credential
+store at its default location, which vet reads stat\-only, is never read and
+is reported as ClineOverrideAlias, and so is every hook while a credential
+store exists that vet cannot identify; a store relocated by an override never
+stops a hook from being rated.
 .TP
 \fB.clinerules/hooks/\fR
 Cline's shared workspace hook directory, read by the extension and the CLI.

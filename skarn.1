@@ -1,4 +1,4 @@
-.TH "SKARN" "1" "2026-06-23" "skarn 0.38.0" "Skarn Manual"
+.TH "SKARN" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
 .SH NAME
 skarn \- AI coding session security scanner with built\-in session search
 .SH SYNOPSIS
@@ -34,11 +34,11 @@ skarn \fB\-\-help\fR
 Skarn is an AI coding session security scanner with built\-in session search.
 It detects leaked credentials and the attack patterns that cause or exploit
 them in the local session transcripts of AI coding assistants (Claude Code,
-Gemini CLI, Antigravity, Codex CLI, Cursor, VS Code Copilot Chat, GitHub
-Copilot CLI, Copilot in Code, Kimi Code CLI, Grok Build, Grok Bot, OpenCode,
-Cline, and Kiro CLI, plus Claude Code and Cowork transcripts exported from a
-Claude Enterprise organization through the Compliance API), and it lets you
-search, browse, and analyze those sessions.
+Gemini CLI, Antigravity, Codex CLI, Grok Build (formerly Cursor), VS Code
+Copilot Chat, GitHub Copilot CLI, Copilot in Code, Kimi Code CLI, Grok Build
+CLI, Grok Bot, OpenCode, Cline, and Kiro CLI, plus Claude Code and Cowork
+transcripts exported from a Claude Enterprise organization through the
+Compliance API), and it lets you search, browse, and analyze those sessions.
 .PP
 Skarn is a single static binary. It scans locally and makes no network
 connection by default; the only features that transmit data off the machine
@@ -973,8 +973,8 @@ call gets there.
 \fB\-\-agent\fR \fIname\fR
 Hook host. By default, auto\-detect from the event shape. Pass codex for Codex
 CLI and copilot for Copilot CLI: both send Claude\-shaped events that skarn
-cannot tell apart from Claude's. Gemini CLI, Grok Build, the Antigravity CLI,
-Kimi Code and Cline each send a payload key no other host sends, so they
+cannot tell apart from Claude's. Gemini CLI, Grok Build CLI, the Antigravity
+CLI, Kimi Code and Cline each send a payload key no other host sends, so they
 auto\-detect too, and the shipped configs pin them anyway. On Kimi Code that
 pin is load\-bearing rather than uniform policy: a host embedding kimi's older
 hook engine sends no client_type, and its Claude\-shaped prompt event then
@@ -986,7 +986,7 @@ event and a V2 tool event that of a Copilot CLI one, so pass kiro, as every
 shipped Kiro entry does; without the pin a Kiro event reaches an adapter that
 leaves it unscanned or answers in a shape Kiro ignores, and in enforce an
 unpinned V2 tool event is refused as unparseable, which blocks every tool
-call. Grok Build is the one host that overrides an explicit pin: an event
+call. Grok Build CLI is the one host that overrides an explicit pin: an event
 delivered by grok's own hook runner is scanned by the grok adapter even where
 the invoking config pins another host, because grok runs Claude\-config and
 Cursor\-config hooks with its own payload dialect. With \-\-self\-test, all
@@ -1217,8 +1217,10 @@ project hooks additionally run only once the folder is trusted with
 \&.clinerules/hooks/ directory covers teammates on that platform only. The Kiro
 CLI also reads a single command field, so a committed .kiro/hooks/skarn.json
 or agent config carries the same Windows caveat. Copilot honors $COPILOT_HOME
-as its user\-scope root, grok honors $GROK_HOME, and kiro honors $KIRO_HOME
-under Kiro's own fallback rule. One of: user, project. The default is user.
+as its user\-scope root, grok honors $GROK_HOME, kiro honors $KIRO_HOME under
+Kiro's own fallback rule, and claude honors an absolute $CLAUDE_CONFIG_DIR,
+writing its settings.json in place of ~/.claude/settings.json. One of: user,
+project. The default is user.
 .TP
 \fB\-\-plugin\fR
 With \-\-scope project, claude only: write the committed plugin requirement
@@ -1267,6 +1269,19 @@ never deleted, and backups from earlier runs are kept.
 \fB\-\-json\fR
 Print a machine\-readable result summary (per assistant: path, action, backup,
 self\-test result) instead of the text report.
+.TP
+\fB\-\-config\-dir\fR \fIdir\fR
+Claude only: write the hook into the settings.json of this Claude Code config
+directory instead of the one CLAUDE_CONFIG_DIR or ~/.claude names, so a Claude
+Code alias that runs with its own config directory gets wired, updated or
+cleaned with \-\-remove. Repeatable: each directory is written in one run. The
+value all takes every directory in your home named .claude or .claude\-<name>
+that holds a settings.json, a .claude.json or a projects folder, plus the
+CLAUDE_CONFIG_DIR directory when it holds one of them; a link, a plain file
+such as ~/.claude.json and an empty directory are skipped, and setup exits 1
+when it finds none. A named directory must be an absolute path to an existing
+directory. Without \-\-agent it selects claude alone; it is refused with
+another assistant, at \-\-scope project and with \-\-plugin.
 .SS "Doctor options"
 See \fBskarn\-doctor\fR(1).
 .TP
@@ -2612,7 +2627,13 @@ A Claude Code config directory visible in Skarn's environment; folded into the
 claude source like an SKARN_CLAUDE_DIRS entry. skarn vet \-\-all\-projects
 also reads the projects keys of that directory's .claude.json, and none of its
 other content. skarn assess reads the same projects keys for its saved
-permission rules section.
+permission rules section. When the value is an absolute path, skarn setup
+writes the claude hook into that directory's settings.json instead of
+~/.claude/settings.json, for wiring, \-\-update, \-\-remove and \-\-print
+alike, and skarn doctor reads that settings.json and that directory's
+remote\-settings.json as claude's user and organization managed layers; a
+relative or empty value leaves ~/.claude in place. skarn setup \-\-config\-dir
+names other config directories in one run.
 .TP
 \fBCOPILOT_HOME\fR
 GitHub Copilot CLI config directory visible in Skarn's environment. The CLI
@@ -2639,29 +2660,34 @@ CopilotCodingHome entry under FILES describes. skarn assess follows it the
 same way for its saved permission rules section.
 .TP
 \fBGROK_HOME\fR
-Grok Build config directory visible in Skarn's environment; replaces the
-default ~/.grok as grok's home. Setup writes its hook file under the directory
-this names, doctor resolves grok's config, requirements, hooks, and
-folder\-trust files from it, and the guard's own behavior does not depend on
-it.
+Grok Build CLI's data and configuration directory, read when it is visible in
+Skarn's environment; grok itself REPLACES the default ~/.grok as grok's home
+rather than layering. Setup writes its hook file under the directory this
+names, doctor resolves grok's config, requirements, hooks, and folder\-trust
+files from it, and the guard's agent\-hook\-removal check watches config.toml,
+managed_config.toml, requirements.toml, and the hooks/ directory under it as
+well as under ~/.grok. Vet reads the whole Grok home surface from the
+directory this names in place of ~/.grok \- config.toml, managed_config.toml,
+requirements.toml, the hooks/ directory, and the hooks\-paths registry \- so a
+relocated Grok home is examined rather than reported clean over an unexamined
+one. skarn assess reads the same relocated surface for its saved permission
+rules section. Session discovery deliberately diverges: Skarn folds both
+roots, $GROK_HOME and ~/.grok, de\-duplicated, resolved via expandPath, and
+reads under each the sessions/ directory and the two Grok Build 2.0 roots,
+agent\-host/sessions/ and agent\-host\-daemon/sessions/, whichever exist, so
+sessions left under ~/.grok stay visible.
 .TP
 \fBGROK_FOLDER_TRUST\fR
-Grok Build's folder\-trust switch. Set to 0 it ungates every project\-scope
-hook, MCP server, and LSP server, the same as [folder_trust] enabled = false
-in grok's config; doctor honors it, so a machine that turned the gate off is
-not reported as having a silenced project hook layer.
+Grok Build CLI's folder\-trust switch. Set to 0 it ungates every
+project\-scope hook, MCP server, and LSP server, the same as [folder_trust]
+enabled = false in grok's config; doctor honors it, so a machine that turned
+the gate off is not reported as having a silenced project hook layer.
 .TP
 \fBKIMI_CODE_HOME\fR
 A Kimi Code CLI data directory visible in Skarn's environment; replaces the
 default ~/.kimi\-code as the kimi root, folded into the kimi source,
 de\-duplicated, resolved via expandPath. Each root contributes its sessions/
 and user\-history/ children.
-.TP
-\fBGROK_HOME\fR
-A Grok Build data directory visible in Skarn's environment; grok itself
-REPLACES ~/.grok with $GROK_HOME rather than layering. Skarn folds both roots,
-de\-duplicated, resolved via expandPath, and accepts each only when it has a
-sessions/ child.
 .TP
 \fBCODEX_HOME\fR
 A Codex CLI data directory visible in Skarn's environment; folded into the
@@ -2684,7 +2710,7 @@ Prefix prepended to every managed (MDM/fleet) config path skarn reads, so a
 fleet admin can validate a staged payload directory before pushing it to a
 single machine (SKARN_MANAGED_ROOT=/tmp/stage skarn doctor). Empty or unset
 means the live system paths. Doctor applies it to every managed hook config it
-inspects, and vet applies it to the system Grok Build layers it reads at
+inspects, and vet applies it to the system Grok Build CLI layers it reads at
 /etc/grok. skarn assess applies it to the same layers for its saved permission
 rules section. Whenever it is active, doctor echoes the root in the report
 header and emits it as managed_root in \-\-json, so a staged report can never
@@ -2702,14 +2728,6 @@ stage to distinct keys instead of collapsing into one. Empty or unset means
 the live policy keys. Whenever it is active, doctor echoes it in the report
 header and emits it as managed_registry_root in \-\-json, so a staged report
 can never pass as a report about the live machine. Only doctor reads it.
-.TP
-\fBGROK_HOME\fR
-Grok Build's data and configuration directory, default ~/.grok. It relocates
-the whole Grok home surface that vet reads \- config.toml,
-managed_config.toml, requirements.toml, the hooks/ directory, and the
-hooks\-paths registry \- so a relocated Grok home is examined rather than
-reported clean over an unexamined one. skarn assess reads the same relocated
-surface for its saved permission rules section.
 .TP
 \fBXDG_CACHE_HOME\fR
 Base directory for the rule and feed cache. Defaults to ~/.cache, so the cache
@@ -2799,7 +2817,20 @@ nothing else under KIRO_HOME. skarn setup \-\-agent kiro writes
 $KIRO_HOME/hooks/skarn.json and merges into $KIRO_HOME/agents/*.json under the
 same rule, and doctor reads both; doctor names the agents directory under a
 set KIRO_HOME as unverified for the V2 harness, which was not measured reading
-agent configs there. The guard itself never reads KIRO_HOME.
+agent configs there. For vet, KIRO_HOME relocates the Kiro CLI's configuration
+directory, default ~/.kiro, and with it the whole Kiro configuration surface
+vet reads: agents/, hooks/, settings/mcp.json, mcp.json,
+settings/permissions.yaml, and workspace\-roots/, so vet examines a relocated
+home rather than reporting it clean without examining it. Under Kiro's own
+fallback, a relative path, a filesystem root, the home directory, or an
+ancestor of the home directory falls back to ~/.kiro. Vet accepts a plain UNC
+path and reports a coverage gap for any other network or device spelling or a
+control character. Vet never reads session stores or the account database, and
+never parses a Markdown profile's body. skarn assess reads the same relocated
+surface for its saved permission rules section. The guard's
+agent\-hook\-removal check watches the hooks/ and agents/ directories under
+KIRO_HOME, taken as set without Kiro's fallback rule, as well as under
+~/.kiro.
 .TP
 \fBCLINE_DIR\fR
 Cline root in place of ~/.cline. Session discovery uses its data directory
@@ -2825,19 +2856,6 @@ move the hook directories. For vet, surrounding whitespace is trimmed, and a
 value that names something other than a directory is the NotADirectory
 coverage gap. skarn assess follows it the same way for its saved permission
 rules section.
-.TP
-\fBKIRO_HOME\fR
-The Kiro CLI's configuration directory, default ~/.kiro. It relocates the
-whole Kiro configuration surface that vet reads: agents/, hooks/,
-settings/mcp.json, mcp.json, settings/permissions.yaml, and workspace\-roots/,
-so vet examines a relocated home rather than reporting it clean without
-examining it. Under Kiro's own fallback, a relative path, a filesystem root,
-the home directory, or an ancestor of the home directory falls back to
-~/.kiro. Vet accepts a plain UNC path and reports a coverage gap for any other
-network or device spelling or a control character. Vet never reads session
-stores or the account database, and never parses a Markdown profile's body.
-skarn assess reads the same relocated surface for its saved permission rules
-section.
 .TP
 \fBCLINE_MCP_SETTINGS_PATH\fR
 Surrounding whitespace is trimmed and a blank value is unset, as Cline reads
@@ -2991,7 +3009,18 @@ by installing a License Token; never transmitted. Honors $XDG_CONFIG_HOME.
 .TP
 \fB~/.claude/\fR
 Default Claude Code session root. Scanned automatically; extend with
-$SKARN_CLAUDE_DIRS or $CLAUDE_CONFIG_DIR.
+$SKARN_CLAUDE_DIRS or $CLAUDE_CONFIG_DIR. Every security scan (check, assess,
+baseline audit, the serve scan, the MCP scan_sessions tool and the guard's
+session\-end advisory) also reads the top\-level .txt and .json files Claude
+Code saves in projects/<project>/<session\-id>/tool\-results/ as part of that
+session, each file its own finding location under the session's id and
+project, and a tool\-results directory with no transcript beside it as a
+session named by its directory. A saved file over 16 MiB, one with a NUL byte
+in its first 8 KiB (UTF\-16 output has one whenever those bytes hold an ASCII
+character, a space or a line break included) and one past the session's 64 MiB
+or 512\-file budget is a skipped record. Recall lists and shows the
+transcripts only, and reads a saved file only to mask a value first found in
+it.
 .TP
 \fB~/.kimi\-code/sessions/\fR
 Default Kimi Code CLI session root. One wire.jsonl per agent under
@@ -3077,21 +3106,21 @@ the counter is raised only by a positive signal, never by the absence of one.
 No session content is taken from either.
 .TP
 \fB~/.grok/sessions/<url\-encoded\-cwd>/prompt_history.jsonl\fR
-Grok Build's per\-working\-directory prompt log, one file beside the session
-directories of that working directory. Each record carries a session id, so
-one file holds prompts from many sessions and each id is scanned as its own
-session. It is read in addition to the transcripts because it outlives them: a
-removed, pruned, or partially copied session directory takes its transcript
-and leaves its prompts, text cleared before it was sent is saved here and
-reaches no transcript at all, a shell prompt entered with a leading ! is
-recorded here as the bare command it ran, without the !, while the transcript
-keeps only a rendered narration of it, and a torn transcript still leaves the
-prompt. It is not a record of prompts written ahead of the transcript: the
-transcript is written first. A prompt the session transcript already carries
-is dropped at scan time, matched on the exact text within the same working
-directory and session id, so it is reported once; a session whose every prompt
-the transcript carries does not appear at all. Shell prompts additionally
-surface in `skarn cmds`. Relocate with $GROK_HOME.
+Grok Build CLI's per\-working\-directory prompt log, one file beside the
+session directories of that working directory. Each record carries a session
+id, so one file holds prompts from many sessions and each id is scanned as its
+own session. It is read in addition to the transcripts because it outlives
+them: a removed, pruned, or partially copied session directory takes its
+transcript and leaves its prompts, text cleared before it was sent is saved
+here and reaches no transcript at all, a shell prompt entered with a leading !
+is recorded here as the bare command it ran, without the !, while the
+transcript keeps only a rendered narration of it, and a torn transcript still
+leaves the prompt. It is not a record of prompts written ahead of the
+transcript: the transcript is written first. A prompt the session transcript
+already carries is dropped at scan time, matched on the exact text within the
+same working directory and session id, so it is reported once; a session whose
+every prompt the transcript carries does not appear at all. Shell prompts
+additionally surface in `skarn cmds`. Relocate with $GROK_HOME.
 .TP
 \fB~/Library/Application Support/Grok Bot/sand\-client\-persistence/ (macOS), ~/.config/Grok Bot/sand\-client\-persistence/ (Linux), the same directory under %APPDATA% (Windows)\fR
 Grok Bot's local chat\-transcript store. Grok Bot is xAI's always\-on desktop
@@ -3535,10 +3564,12 @@ list this store's calls, with MCP server names from the tool_call id
 tool::<server>::<tool>.
 .TP
 \fB~/Documents/Cline/Hooks/\fR
-See \fBskarn\-guard\fR(1), \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1).
+See \fBskarn\-guard\fR(1), \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1),
+\fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 .TP
 \fB~/.cline/hooks/\fR
-See \fBskarn\-guard\fR(1), \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1).
+See \fBskarn\-guard\fR(1), \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1),
+\fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 .TP
 \fB.clinerules/hooks/\fR
 See \fBskarn\-guard\fR(1), \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1).
@@ -3553,7 +3584,8 @@ See \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1).
 See \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1).
 .TP
 \fB~/.kiro/agents/\fR
-See \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1).
+See \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1), \fBskarn\-vet\fR(1),
+\fBskarn\-assess\fR(1).
 .TP
 \fB.kiro/agents/\fR
 See \fBskarn\-setup\fR(1), \fBskarn\-doctor\fR(1).
@@ -3591,9 +3623,6 @@ See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 \fB~/.aws/amazonq/cli\-agents/\fR
 See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 .TP
-\fB~/.kiro/agents/\fR
-See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
-.TP
 \fB./.kiro/agents/\fR
 See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 .TP
@@ -3622,12 +3651,6 @@ See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 .TP
 \fB./.cline/hooks/\fR
-See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
-.TP
-\fB~/Documents/Cline/Hooks/\fR
-See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
-.TP
-\fB~/.cline/hooks/\fR
 See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 .TP
 \fB./.codex/config.toml, ./.codex/hooks.json\fR
@@ -3718,6 +3741,37 @@ See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
 .TP
 \fB./.codex/rules/\fR
 See \fBskarn\-vet\fR(1), \fBskarn\-assess\fR(1).
+.TP
+\fB~/.grok/agent\-host/sessions/<session\-id>/session.sqlite, ~/.grok/agent\-host\-daemon/sessions/<session\-id>/session.sqlite\fR
+Grok Build 2.0 session databases, one session.sqlite in each session folder.
+The terminal app writes the first root, and Skarn lists its sessions under
+grok; the desktop app writes the second, and Skarn lists its sessions under
+cursor. Skarn reads each database together with its write\-ahead log, so a
+session whose rows are still only in the log is read. Recall shows the
+prompts, the assistant's replies, and the tool calls in the order the database
+records them; when the database holds no prompt list and the root its manifest
+names is absent or unreadable, recall shows no conversation for the session
+and counts a skipped record, and the scan still reads its messages. The scan
+also reads every other row the database holds, such as reasoning text and rows
+no longer part of the conversation, and scans a text the database stores
+several times once. The session id, title, model, and update time come from
+the database, the working directory and the times from meta.json beside it,
+and the token counts from usage.json when the terminal app wrote one. A prompt
+the database holds is dropped from the Grok Build prompt log's session of the
+same id in the same Grok home, once for each time the database holds it; a
+shell entry and a prompt the database lacks stay. A session is dated by the
+update time the database records when that is earlier than its files, so a
+session the desktop app copied from an older Cursor session does not enter a
+recent window on the day it was copied, and recall lists such a copy once,
+under its Cursor composer, when the same run reads that composer and the
+session has not been used since; otherwise the copy itself is listed. The scan
+reads the copy in every case. A database Skarn cannot decode counts as a
+session store that could not be read, so the scan\-incomplete warning and
+every recall command report the count, \-\-fail\-on\-scan\-error exits 6, and
+skarn doctor names the root that holds it; a row Skarn cannot decode inside a
+readable database counts as a skipped record. skarn inventory lists the first
+root under grok and the second under cursor. Skarn looks for both roots under
+$GROK_HOME as well.
 .SH EXAMPLES
 Show which license this machine is using, where it came from, and when it
 expires.

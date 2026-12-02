@@ -1,4 +1,4 @@
-.TH "SKARN-ASSESS" "1" "2026-06-23" "skarn 0.38.0" "Skarn Manual"
+.TH "SKARN-ASSESS" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
 .SH NAME
 skarn\-assess \- Scan every AI session, print a redacted summary. Free, no
 license
@@ -387,9 +387,9 @@ $GEMINI_CLI_HOME/.gemini/settings.json instead. Setup and doctor still use
 ~/.gemini/settings.json.
 .TP
 \fB~/.grok/config.toml, ~/.grok/managed_config.toml, ~/.grok/requirements.toml\fR
-Grok Build's user, managed, and requirements configuration layers. Read by vet
-through a scoped TOML reader that collects MCP server launchers and endpoints,
-the variable NAMES (never the values) of an MCP env table, the [ui]
+Grok Build CLI's user, managed, and requirements configuration layers. Read by
+vet through a scoped TOML reader that collects MCP server launchers and
+endpoints, the variable NAMES (never the values) of an MCP env table, the [ui]
 permission_mode and yolo settings, allow\-action [permission] rules in both
 the compact string\-array and the structured rules forms, hook handlers in
 both TOML notations, and [[ui.notifications.hooks]] commands. Relocate the
@@ -398,13 +398,13 @@ multiline string, is reported as a coverage gap naming the file and line
 rather than skipped silently.
 .TP
 \fB/etc/grok/managed_config.toml, /etc/grok/requirements.toml\fR
-Grok Build's system\-wide managed and requirements layers, deployed by an
+Grok Build CLI's system\-wide managed and requirements layers, deployed by an
 organization. Read by vet exactly as the user layers are; SKARN_MANAGED_ROOT
 prefixes both paths, so a staged payload can be vetted before it reaches a
 machine.
 .TP
 \fB~/.grok/hooks/, ~/.grok/hooks\-paths\fR
-Grok Build's global JSON hook directory and the registry file naming extra
+Grok Build CLI's global JSON hook directory and the registry file naming extra
 hook sources. Vet reads the .json files one level down in the directory,
 regular files only, and loads each ABSOLUTE line of the registry as a further
 hook source; relative lines are ignored the way Grok ignores them, and a UNC
@@ -413,14 +413,14 @@ are bounded per directory and per registry, and exceeding a bound is reported
 rather than silently truncated.
 .TP
 \fB./.grok/config.toml, ./.grok/hooks/\fR
-Grok Build's project\-scoped configuration and hook directory, contributing
-MCP servers, plugins, and permission rules. Vet reads them at the working
-directory, the git top and, in a linked worktree, the main checkout, while
-Grok itself discovers a .grok/config.toml at every level from the repository
-root down. Project hooks are collected whatever the folder\-trust state,
-because a declared hook becomes live the moment the folder is trusted, with no
-configuration change. Assess reads them in the working directory's project and
-in every project Claude Code records.
+Grok Build CLI's project\-scoped configuration and hook directory,
+contributing MCP servers, plugins, and permission rules. Vet reads them at the
+working directory, the git top and, in a linked worktree, the main checkout,
+while Grok itself discovers a .grok/config.toml at every level from the
+repository root down. Project hooks are collected whatever the folder\-trust
+state, because a declared hook becomes live the moment the folder is trusted,
+with no configuration change. Assess reads them in the working directory's
+project and in every project Claude Code records.
 .TP
 \fB%LOCALAPPDATA%\eMicrosoft\eCopilot\eUser Data\eCopilotCodingHome\e<profile>\emcp\-config.json, %LOCALAPPDATA%\eMicrosoft\eCopilot\eUser Data\eCopilotCodingHome\e<profile>\econfig.json, %LOCALAPPDATA%\eMicrosoft\eCopilot\eUser Data\eCopilotCodingHome\e<profile>\esettings.json (Windows)\fR
 The configuration files of one Copilot in Code profile, read by vet. A profile
@@ -490,6 +490,89 @@ whatever the project type; Copilot in Code reading it in a repository project
 was not measured. Assess reads it in the working directory's project and in
 every project Claude Code records.
 .TP
+\fB~/Documents/Cline/Hooks/\fR
+Cline's shared user hook directory, read by the extension and the CLI.
+Documents is the literal folder joined to HOME; CLINE_DIR does not move it.
+Setup writes only this user directory to avoid duplicate CLI invocations,
+using executable PreToolUse and UserPromptSubmit files on POSIX or
+PreToolUse.ps1 and UserPromptSubmit.ps1 on Windows. Doctor reports each file
+as part of the four peer directories. Vet reads each file whose name a loader
+for this directory accepts, whether or not it is executable: the extension
+accepts the exact names TaskStart, TaskResume, TaskCancel, TaskComplete,
+PreToolUse, PostToolUse, UserPromptSubmit, Notification, and PreCompact,
+extensionless on macOS and Linux and with .ps1 on Windows, and the SDK accepts
+TaskStart, TaskResume, TaskCancel, TaskComplete, TaskError, PreToolUse,
+PostToolUse, UserPromptSubmit, PreCompact, and SessionShutdown,
+case\-insensitively, with no extension or one of .sh, .bash, .zsh, .js, .mjs,
+\&.cjs, .ts, .mts, .cts, .py, and .ps1; vet rates each logical line, joining
+physical lines through a backslash, backtick, or open\-quote continuation, an
+unclosed Python bracket, or a trailing pipe, |&, or &&, and reports
+<file>:L<n> using the first physical line number; it inspects each path
+component, follows local links, and refuses network targets with
+NetworkPathRefused, reporting SymlinkLoop after eight links along the whole
+path, the links that reach the hook directory included, and NotARegularFile
+for a non\-regular file; it rates the first 16 KiB and reports
+HookScriptTruncated for a longer file, counts physical lines only in that
+prefix, including comments and blanks, and rates the first 256 physical lines
+with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
+logical line at either limit, but does not rate Python or JavaScript
+exfiltration through its own standard library with no shell\-shaped string, or
+a command assembled from string literals split across lines or joined with +.
+A JavaScript line whose code starts with // is a comment; a trailing or block
+comment is still rated. A hook file that is the same file as a credential
+store at its default location, which vet reads stat\-only, is never read and
+is reported as ClineOverrideAlias, and so is every hook while a credential
+store exists that vet cannot identify; a store relocated by an override never
+stops a hook from being rated. The Cline extension resolves Documents through
+the operating system (the Windows Documents folder, the Linux XDG documents
+directory), so when that folder is redirected or localized, vet reads this
+literal path and not the folder the extension loads.
+.TP
+\fB~/.cline/hooks/\fR
+Cline's CLI\-only user hook directory, relocated to <CLINE_DIR>/hooks when
+CLINE_DIR is set. Doctor reads it as a peer of the shared user and two
+workspace directories. Setup never writes here, because the CLI also reads
+~/Documents/Cline/Hooks/ and would run duplicate hooks. Vet reads each file
+whose name a loader for this directory accepts, whether or not it is
+executable: the SDK accepts TaskStart, TaskResume, TaskCancel, TaskComplete,
+TaskError, PreToolUse, PostToolUse, UserPromptSubmit, PreCompact, and
+SessionShutdown, case\-insensitively, with no extension or one of .sh, .bash,
+\&.zsh, .js, .mjs, .cjs, .ts, .mts, .cts, .py, and .ps1; vet rates each logical
+line, joining physical lines through a backslash, backtick, or open\-quote
+continuation, an unclosed Python bracket, or a trailing pipe, |&, or &&, and
+reports <file>:L<n> using the first physical line number; it inspects each
+path component, follows local links, and refuses network targets with
+NetworkPathRefused, reporting SymlinkLoop after eight links along the whole
+path, the links that reach the hook directory included, and NotARegularFile
+for a non\-regular file; it rates the first 16 KiB and reports
+HookScriptTruncated for a longer file, counts physical lines only in that
+prefix, including comments and blanks, and rates the first 256 physical lines
+with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
+logical line at either limit, but does not rate Python or JavaScript
+exfiltration through its own standard library with no shell\-shaped string, or
+a command assembled from string literals split across lines or joined with +.
+A JavaScript line whose code starts with // is a comment; a trailing or block
+comment is still rated. A hook file that is the same file as a credential
+store at its default location, which vet reads stat\-only, is never read and
+is reported as ClineOverrideAlias, and so is every hook while a credential
+store exists that vet cannot identify; a store relocated by an override never
+stops a hook from being rated.
+.TP
+\fB~/.kiro/agents/\fR
+The Kiro CLI's user agent configs. skarn setup \-\-agent kiro merges the guard
+into each one Kiro reads as an agent config: the camelCase hooks object of a
+V2\-format or out\-of\-sync agent, or the camelCase hooks array of an agent
+Kiro upgraded. It skips a V3\-only profile on install and refuses a file that
+is not an agent config. Both harnesses run an agent's hooks only while a
+session selects that agent, so doctor names the agent files that carry a skarn
+hook and states V2 coverage as those agents only. Kiro skips an entry with
+enabled set to false in an upgraded agent's hooks array but runs it in the
+object form, and doctor counts each the way Kiro runs it. Vet reads JSON agent
+configs and parses only the front matter of Markdown profiles, including
+nested agent directories up to the walk depth, for hooks, MCP servers, and
+blanket shell grants. $KIRO_HOME moves the directory, and doctor then reports
+it as unverified for the V2 harness.
+.TP
 \fB~/.kiro/settings/mcp.json\fR
 The Kiro CLI's user MCP configuration. Vet reads MCP server launchers,
 endpoints, environment entries, and headers. Relocate with $KIRO_HOME.
@@ -544,11 +627,6 @@ Legacy Amazon Q Developer CLI agent configs from the fallback that the Kiro
 CLI's agent upgrade reads when the user .kiro/agents directory does not exist.
 Vet reads JSON files directly in this directory for hooks, MCP servers, and
 blanket shell grants, and findings name the legacy file itself.
-.TP
-\fB~/.kiro/agents/\fR
-The Kiro CLI's user agent configs. Vet reads JSON agent configs and parses
-only the front matter of Markdown profiles, including nested agent directories
-up to the walk depth, for hooks, MCP servers, and blanket shell grants.
 .TP
 \fB./.kiro/agents/\fR
 The Kiro CLI's workspace agent configs. Vet reads JSON agent configs and
@@ -724,67 +802,6 @@ is reported as ClineOverrideAlias, and so is every hook while a credential
 store exists that vet cannot identify; a store relocated by an override never
 stops a hook from being rated. Assess reads this directory in the working
 directory's project and in every project Claude Code records.
-.TP
-\fB~/Documents/Cline/Hooks/\fR
-Cline user hook scripts read by the extension and the CLI. Documents is the
-literal folder joined to HOME; CLINE_DIR does not move it. Vet reads each file
-whose name a loader for this directory accepts, whether or not it is
-executable: the extension accepts the exact names TaskStart, TaskResume,
-TaskCancel, TaskComplete, PreToolUse, PostToolUse, UserPromptSubmit,
-Notification, and PreCompact, extensionless on macOS and Linux and with .ps1
-on Windows, and the SDK accepts TaskStart, TaskResume, TaskCancel,
-TaskComplete, TaskError, PreToolUse, PostToolUse, UserPromptSubmit,
-PreCompact, and SessionShutdown, case\-insensitively, with no extension or one
-of .sh, .bash, .zsh, .js, .mjs, .cjs, .ts, .mts, .cts, .py, and .ps1; vet
-rates each logical line, joining physical lines through a backslash, backtick,
-or open\-quote continuation, an unclosed Python bracket, or a trailing pipe,
-|&, or &&, and reports <file>:L<n> using the first physical line number; it
-inspects each path component, follows local links, and refuses network targets
-with NetworkPathRefused, reporting SymlinkLoop after eight links along the
-whole path, the links that reach the hook directory included, and
-NotARegularFile for a non\-regular file; it rates the first 16 KiB and reports
-HookScriptTruncated for a longer file, counts physical lines only in that
-prefix, including comments and blanks, and rates the first 256 physical lines
-with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
-logical line at either limit, but does not rate Python or JavaScript
-exfiltration through its own standard library with no shell\-shaped string, or
-a command assembled from string literals split across lines or joined with +.
-A JavaScript line whose code starts with // is a comment; a trailing or block
-comment is still rated. A hook file that is the same file as a credential
-store at its default location, which vet reads stat\-only, is never read and
-is reported as ClineOverrideAlias, and so is every hook while a credential
-store exists that vet cannot identify; a store relocated by an override never
-stops a hook from being rated. The Cline extension resolves Documents through
-the operating system (the Windows Documents folder, the Linux XDG documents
-directory), so when that folder is redirected or localized, vet reads this
-literal path and not the folder the extension loads.
-.TP
-\fB~/.cline/hooks/\fR
-Cline CLI user hook scripts, relocated to <CLINE_DIR>/hooks when CLINE_DIR is
-set. Vet reads each file whose name a loader for this directory accepts,
-whether or not it is executable: the SDK accepts TaskStart, TaskResume,
-TaskCancel, TaskComplete, TaskError, PreToolUse, PostToolUse,
-UserPromptSubmit, PreCompact, and SessionShutdown, case\-insensitively, with
-no extension or one of .sh, .bash, .zsh, .js, .mjs, .cjs, .ts, .mts, .cts,
-\&.py, and .ps1; vet rates each logical line, joining physical lines through a
-backslash, backtick, or open\-quote continuation, an unclosed Python bracket,
-or a trailing pipe, |&, or &&, and reports <file>:L<n> using the first
-physical line number; it inspects each path component, follows local links,
-and refuses network targets with NetworkPathRefused, reporting SymlinkLoop
-after eight links along the whole path, the links that reach the hook
-directory included, and NotARegularFile for a non\-regular file; it rates the
-first 16 KiB and reports HookScriptTruncated for a longer file, counts
-physical lines only in that prefix, including comments and blanks, and rates
-the first 256 physical lines with HookScriptLineBudgetExceeded for further
-lines; it rates an unfinished logical line at either limit, but does not rate
-Python or JavaScript exfiltration through its own standard library with no
-shell\-shaped string, or a command assembled from string literals split across
-lines or joined with +. A JavaScript line whose code starts with // is a
-comment; a trailing or block comment is still rated. A hook file that is the
-same file as a credential store at its default location, which vet reads
-stat\-only, is never read and is reported as ClineOverrideAlias, and so is
-every hook while a credential store exists that vet cannot identify; a store
-relocated by an override never stops a hook from being rated.
 .TP
 \fB./.codex/config.toml, ./.codex/hooks.json\fR
 Codex CLI project MCP server definitions and hooks, read by vet at the working

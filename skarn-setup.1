@@ -1,4 +1,4 @@
-.TH "SKARN-SETUP" "1" "2026-06-23" "skarn 0.38.0" "Skarn Manual"
+.TH "SKARN-SETUP" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
 .SH NAME
 skarn\-setup \- Wire the guard hook into detected assistants, then self\-test
 it
@@ -16,21 +16,22 @@ project setup refuses that file, and a file behind a symlinked directory,
 instead. A config file setup creates is readable by its owner only on macOS
 and Linux, and an existing file keeps its mode.
 .PP
-Guided onboarding: detect installed AI coding assistants (Claude Code, Cursor,
-Codex CLI, Copilot CLI, Gemini CLI, Grok Build, Copilot in Code, Cline, the
-Kiro CLI), merge the skarn guard hook into each one's native config in audit
-mode, and prove the wiring with the guard self\-test. Copilot in Code gets one
-hook file per profile, <profile>\ehooks\eskarn.json, for every profile under
-the CopilotCodingHome directories of %LOCALAPPDATA% on Windows and under
-~/Library/Application Support/Microsoft/CopilotAppHost/CopilotCodingHome/ on
-macOS; on either system no matching guard event was observed from the profile
-file on Copilot app `158.0.4370.33`, while Copilot app `156.0.4314.58` on
-Windows ran it; its folder projects, measured on Windows and on macOS, read
-the .github/hooks/skarn.json that \-\-agent copilot \-\-scope project writes,
-so \-\-agent copilot\-code refuses \-\-scope project. \-\-scope project writes
+Guided onboarding: detect installed AI coding assistants (Claude Code, Grok
+Build (formerly Cursor), Codex CLI, Copilot CLI, Gemini CLI, Grok Build CLI,
+Copilot in Code, Cline, the Kiro CLI), merge the skarn guard hook into each
+one's native config in audit mode, and prove the wiring with the guard
+self\-test. Copilot in Code gets one hook file per profile,
+<profile>\ehooks\eskarn.json, for every profile under the CopilotCodingHome
+directories of %LOCALAPPDATA% on Windows and under ~/Library/Application
+Support/Microsoft/CopilotAppHost/CopilotCodingHome/ on macOS; on either system
+no matching guard event was observed from the profile file on Copilot app
+`158.0.4370.33`, while Copilot app `156.0.4314.58` on Windows ran it; its
+folder projects, measured on Windows and on macOS, read the
+\&.github/hooks/skarn.json that \-\-agent copilot \-\-scope project writes, so
+\-\-agent copilot\-code refuses \-\-scope project. \-\-scope project writes
 committed, shareable configs whose commands are portable by construction: a
 PATH\-guarded invocation and a literal $HOME log path, never this machine's
-absolute paths. Gemini CLI and Grok Build are the one honest exception,
+absolute paths. Gemini CLI and Grok Build CLI are the one honest exception,
 because each reads a single cross\-platform command field: a file committed
 from a POSIX machine carries the POSIX form, and a native\-Windows teammate's
 hook then fails open with a warning instead of running. Grok's project hooks
@@ -198,8 +199,10 @@ project hooks additionally run only once the folder is trusted with
 \&.clinerules/hooks/ directory covers teammates on that platform only. The Kiro
 CLI also reads a single command field, so a committed .kiro/hooks/skarn.json
 or agent config carries the same Windows caveat. Copilot honors $COPILOT_HOME
-as its user\-scope root, grok honors $GROK_HOME, and kiro honors $KIRO_HOME
-under Kiro's own fallback rule. One of: user, project. The default is user.
+as its user\-scope root, grok honors $GROK_HOME, kiro honors $KIRO_HOME under
+Kiro's own fallback rule, and claude honors an absolute $CLAUDE_CONFIG_DIR,
+writing its settings.json in place of ~/.claude/settings.json. One of: user,
+project. The default is user.
 .TP
 \fB\-\-plugin\fR
 With \-\-scope project, claude only: write the committed plugin requirement
@@ -248,6 +251,19 @@ never deleted, and backups from earlier runs are kept.
 \fB\-\-json\fR
 Print a machine\-readable result summary (per assistant: path, action, backup,
 self\-test result) instead of the text report.
+.TP
+\fB\-\-config\-dir\fR \fIdir\fR
+Claude only: write the hook into the settings.json of this Claude Code config
+directory instead of the one CLAUDE_CONFIG_DIR or ~/.claude names, so a Claude
+Code alias that runs with its own config directory gets wired, updated or
+cleaned with \-\-remove. Repeatable: each directory is written in one run. The
+value all takes every directory in your home named .claude or .claude\-<name>
+that holds a settings.json, a .claude.json or a projects folder, plus the
+CLAUDE_CONFIG_DIR directory when it holds one of them; a link, a plain file
+such as ~/.claude.json and an empty directory are skipped, and setup exits 1
+when it finds none. A named directory must be an absolute path to an existing
+directory. Without \-\-agent it selects claude alone; it is refused with
+another assistant, at \-\-scope project and with \-\-plugin.
 .SH FILES
 .TP
 \fB./.claude/settings.json, ./.cursor/hooks.json, ./.codex/hooks.json, ./.github/hooks/skarn.json, ./.gemini/settings.json\fR
@@ -271,15 +287,15 @@ $GEMINI_CLI_HOME/.gemini/settings.json instead. Setup and doctor still use
 ~/.gemini/settings.json.
 .TP
 \fB~/.grok/hooks/skarn.json\fR
-Grok Build's user hook file for skarn, written whole by skarn setup \-\-agent
-grok and read by doctor as the setup\-owned half of grok's user layer. Grok
-loads every *.json in ~/.grok/hooks, so skarn owns a file of its own there and
-never merges into a foreign one; doctor folds the directory's other files into
-the same layer, so a hook wired by hand under another name still counts.
-$GROK_HOME moves the whole directory.
+Grok Build CLI's user hook file for skarn, written whole by skarn setup
+\-\-agent grok and read by doctor as the setup\-owned half of grok's user
+layer. Grok loads every *.json in ~/.grok/hooks, so skarn owns a file of its
+own there and never merges into a foreign one; doctor folds the directory's
+other files into the same layer, so a hook wired by hand under another name
+still counts. $GROK_HOME moves the whole directory.
 .TP
 \fB.grok/hooks/skarn.json\fR
-Grok Build's project hook file for skarn, written by skarn setup \-\-agent
+Grok Build CLI's project hook file for skarn, written by skarn setup \-\-agent
 grok \-\-scope project and meant to be committed. Grok runs a project hook
 only after the folder is trusted (/hooks\-trust, or launching with \-\-trust);
 until then it skips the file silently, so doctor reports that layer as inert
@@ -327,13 +343,67 @@ Documents is the literal folder joined to HOME; CLINE_DIR does not move it.
 Setup writes only this user directory to avoid duplicate CLI invocations,
 using executable PreToolUse and UserPromptSubmit files on POSIX or
 PreToolUse.ps1 and UserPromptSubmit.ps1 on Windows. Doctor reports each file
-as part of the four peer directories.
+as part of the four peer directories. Vet reads each file whose name a loader
+for this directory accepts, whether or not it is executable: the extension
+accepts the exact names TaskStart, TaskResume, TaskCancel, TaskComplete,
+PreToolUse, PostToolUse, UserPromptSubmit, Notification, and PreCompact,
+extensionless on macOS and Linux and with .ps1 on Windows, and the SDK accepts
+TaskStart, TaskResume, TaskCancel, TaskComplete, TaskError, PreToolUse,
+PostToolUse, UserPromptSubmit, PreCompact, and SessionShutdown,
+case\-insensitively, with no extension or one of .sh, .bash, .zsh, .js, .mjs,
+\&.cjs, .ts, .mts, .cts, .py, and .ps1; vet rates each logical line, joining
+physical lines through a backslash, backtick, or open\-quote continuation, an
+unclosed Python bracket, or a trailing pipe, |&, or &&, and reports
+<file>:L<n> using the first physical line number; it inspects each path
+component, follows local links, and refuses network targets with
+NetworkPathRefused, reporting SymlinkLoop after eight links along the whole
+path, the links that reach the hook directory included, and NotARegularFile
+for a non\-regular file; it rates the first 16 KiB and reports
+HookScriptTruncated for a longer file, counts physical lines only in that
+prefix, including comments and blanks, and rates the first 256 physical lines
+with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
+logical line at either limit, but does not rate Python or JavaScript
+exfiltration through its own standard library with no shell\-shaped string, or
+a command assembled from string literals split across lines or joined with +.
+A JavaScript line whose code starts with // is a comment; a trailing or block
+comment is still rated. A hook file that is the same file as a credential
+store at its default location, which vet reads stat\-only, is never read and
+is reported as ClineOverrideAlias, and so is every hook while a credential
+store exists that vet cannot identify; a store relocated by an override never
+stops a hook from being rated. The Cline extension resolves Documents through
+the operating system (the Windows Documents folder, the Linux XDG documents
+directory), so when that folder is redirected or localized, vet reads this
+literal path and not the folder the extension loads.
 .TP
 \fB~/.cline/hooks/\fR
 Cline's CLI\-only user hook directory, relocated to <CLINE_DIR>/hooks when
 CLINE_DIR is set. Doctor reads it as a peer of the shared user and two
 workspace directories. Setup never writes here, because the CLI also reads
-~/Documents/Cline/Hooks/ and would run duplicate hooks.
+~/Documents/Cline/Hooks/ and would run duplicate hooks. Vet reads each file
+whose name a loader for this directory accepts, whether or not it is
+executable: the SDK accepts TaskStart, TaskResume, TaskCancel, TaskComplete,
+TaskError, PreToolUse, PostToolUse, UserPromptSubmit, PreCompact, and
+SessionShutdown, case\-insensitively, with no extension or one of .sh, .bash,
+\&.zsh, .js, .mjs, .cjs, .ts, .mts, .cts, .py, and .ps1; vet rates each logical
+line, joining physical lines through a backslash, backtick, or open\-quote
+continuation, an unclosed Python bracket, or a trailing pipe, |&, or &&, and
+reports <file>:L<n> using the first physical line number; it inspects each
+path component, follows local links, and refuses network targets with
+NetworkPathRefused, reporting SymlinkLoop after eight links along the whole
+path, the links that reach the hook directory included, and NotARegularFile
+for a non\-regular file; it rates the first 16 KiB and reports
+HookScriptTruncated for a longer file, counts physical lines only in that
+prefix, including comments and blanks, and rates the first 256 physical lines
+with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
+logical line at either limit, but does not rate Python or JavaScript
+exfiltration through its own standard library with no shell\-shaped string, or
+a command assembled from string literals split across lines or joined with +.
+A JavaScript line whose code starts with // is a comment; a trailing or block
+comment is still rated. A hook file that is the same file as a credential
+store at its default location, which vet reads stat\-only, is never read and
+is reported as ClineOverrideAlias, and so is every hook while a credential
+store exists that vet cannot identify; a store relocated by an override never
+stops a hook from being rated.
 .TP
 \fB.clinerules/hooks/\fR
 Cline's shared workspace hook directory, read by the extension and the CLI.
@@ -372,8 +442,11 @@ is not an agent config. Both harnesses run an agent's hooks only while a
 session selects that agent, so doctor names the agent files that carry a skarn
 hook and states V2 coverage as those agents only. Kiro skips an entry with
 enabled set to false in an upgraded agent's hooks array but runs it in the
-object form, and doctor counts each the way Kiro runs it. $KIRO_HOME moves the
-directory, and doctor then reports it as unverified for the V2 harness.
+object form, and doctor counts each the way Kiro runs it. Vet reads JSON agent
+configs and parses only the front matter of Markdown profiles, including
+nested agent directories up to the walk depth, for hooks, MCP servers, and
+blanket shell grants. $KIRO_HOME moves the directory, and doctor then reports
+it as unverified for the V2 harness.
 .TP
 \fB.kiro/agents/\fR
 The Kiro CLI's workspace agent configs, which skarn setup \-\-agent kiro

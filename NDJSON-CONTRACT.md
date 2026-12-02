@@ -68,7 +68,7 @@ One summary line per run, written first, so a SIEM has a record of the run even 
 
 ## Dataset `skarn.coverage`
 
-One line per session file that holds at least one record Skarn could not parse, one string value it shortened, one value nested too deep to scan, or one detection rule search that stopped at its regex work limit before the end of its text. On macOS a Copilot in Code tool result that holds a recognized spill reference is one such record, counted in `skarn.records_skipped` and `skarn.records_uncaptured`, because the spilled part of the result is not read. Other coverage gaps (a session whose behavioral parse was partial, a truncated or compacted transcript, a turn the export withheld or did not verify, an unreadable store) are counted only in the summary counters and produce no coverage line. Beside the envelope and scanner identity it carries `file.path`, `skarn.cli`, `skarn.project` and `skarn.project_root` when known, the subject keys above when the file is an export, and the per-file counters `skarn.records_skipped`, `skarn.records_truncated`, `skarn.records_shortened`, `skarn.records_depth_cut`, `skarn.match_limit_hits` and `skarn.records_uncaptured`.
+One line per session file that holds at least one record Skarn could not parse, one string value it shortened, one value nested too deep to scan, or one detection rule search that stopped at its regex work limit before the end of its text. On macOS a Copilot in Code tool result that holds a recognized spill reference is one such record, counted in `skarn.records_skipped` and `skarn.records_uncaptured`, because the spilled part of the result is not read. A tool result Claude Code saved beside a session that Skarn does not read (over 16 MiB, binary, not a regular file, or past the session's budget) is one such record on that session's line. Other coverage gaps (a session whose behavioral parse was partial, a truncated or compacted transcript, a turn the export withheld or did not verify, an unreadable store) are counted only in the summary counters and produce no coverage line. Beside the envelope and scanner identity it carries `file.path`, `skarn.cli`, `skarn.project` and `skarn.project_root` when known, the subject keys above when the file is an export, and the per-file counters `skarn.records_skipped`, `skarn.records_truncated`, `skarn.records_shortened`, `skarn.records_depth_cut`, `skarn.match_limit_hits` and `skarn.records_uncaptured`.
 
 When a session's own project, project root or working directory label stopped a detection rule at its regex work limit, that label cannot be masked safely, so every line of that session carries `[withheld: regex work limit]` in each label field that stopped the rule and the same marker followed by a short hash of the path in `file.path`.
 
@@ -80,7 +80,7 @@ One alert per finding, suppressed findings included. Beside the envelope, scanne
 |-----|-------|
 | `event.id` | The finding fingerprint, the same value as `skarn.fingerprint`. |
 | `event.severity` | 25 low, 50 medium, 75 high, 99 critical. |
-| `file.path` | The session file, when known. |
+| `file.path` | The session file, when known. A finding in a tool result Claude Code saved beside a session names that saved file. |
 | `log.file.line` | The first line of the session file that holds the finding, when known. |
 | `skarn.project`, `skarn.project_root` | The project of the session, when known. |
 | `skarn.rule_id` | The rule that matched. |

@@ -1,4 +1,4 @@
-.TH "SKARN-DOCTOR" "1" "2026-06-23" "skarn 0.38.0" "Skarn Manual"
+.TH "SKARN-DOCTOR" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
 .SH NAME
 skarn\-doctor \- Check whether skarn is actually protecting this machine
 .SH SYNOPSIS
@@ -61,88 +61,120 @@ disableAllHooks switch were not measured on Code, so doctor reports those
 layers unverified there, never inert and never as protection. Claude Code
 reads exactly ONE managed source and ignores the rest rather than merging
 them, so doctor reports the losing source as inert and never counts its hooks
-as protection. The sources, in the order they outrank each other, are an
-MDM/OS\-level policy (the Windows HKLM SOFTWARE\ePolicies\eClaudeCode key, or
-the macOS managed\-preferences plist), then the system managed\-settings.json
-with its managed\-settings.d/ drop\-in directory, then the user\-writable HKCU
-key. Two more sit above all of them and doctor can read neither: the
-server\-managed settings delivered at sign\-in from the claude.ai admin
-console or a self\-hosted gateway, and a policyHelper executable that computes
-managed settings at startup. A hook at the retired
-C:\eProgramData\eClaudeCode\emanaged\-settings.json is never counted. On WSL
-the whole Windows policy chain is out of reach of a Linux binary and outranks
-/etc/claude\-code. The FILES section documents what doctor reports for each of
-these. Gemini is the one host whose managed layer is NOT read first. Its
-precedence is system\-defaults, then user, then project, then the system
-settings file on top, which has the final say, and doctor reports its layers
-in exactly that order. Hook arrays still concatenate across all four, so every
-present layer runs. What turns hooks off is hooksConfig rather than a lockdown
-key: enabled is a single value and the highest layer that sets it wins,
-disabled is a list of hook names unioned across every layer, and a hook either
-switch silences is reported inert rather than counted as protection. A
-committed project hook gets its own guard\-command verdicts. An absolute
-machine\-local path or an unrendered __SKARN_PATH__ placeholder FAILs, because
-that file protects nobody but its author. A PATH\-resolved command that does
-not resolve on this machine FAILs with the install command as the fix, since
-the hook exits 0 here and the repo is not protecting this machine. Outside the
-session_stores check, doctor never probes a UNC path (\e\eserver\eshare or
-//server/share) or a local link that reaches one; a mapped drive letter is not
-recognized as one. The session_stores check runs session discovery, which
-reads a home or a store root spelled as a network path. When such an entry
-comes on PATH before the first local entry holding skarn, or a hook names a
-skarn on such a path, the check WARNs that it cannot confirm the binary, and a
-guard log on such a path WARNs without being opened. Cursor at project scope
-WARNs naming the GUI\-PATH gap, the documented cost of a portable committed
-config. A committed log destination other than the portable per\-user default
-FAILs whichever arm of the hook carries it, including the arm this machine
-does not run, because that arm runs on a teammate's machine. An arm that does
-not run skarn is not read. The license check WARNs when there is no license at
-all (check does not run, exit 7; the guard still works, as do assess and the
-recall commands without \-\-evidence\-home, which requires Pro) and FAILs only
-when a license is present but broken. The eula check PASSes when an EULA
-acceptance is recorded, showing the accepted version, timestamp, and method,
-and WARNs when none is, with fix `skarn eula accept`; doctor itself never
-asks, so a diagnostic is never blocked by the acceptance gate. The
-guard\-scope check WARNs when a hook wired with \-\-guard\-mode enforce runs
-on an unlicensed binary or on the free tier, where the guard silently runs
-audit: it records the would\-be verdict and blocks nothing. The
-guard\-conformance check appears only when a managed layer declares a skarn
-hook, and answers whether this machine runs what the org declared. It WARNs
-when the managed layer declares enforce on an unlicensed binary or on the free
-tier (the fleet is observing, not blocking), when the declared command does
-not resolve to an executable or names a UNC path doctor does not probe (the
-managed config alone deploys nothing, so the binary must ride the same MDM
-payload), when a declared event is not gated, or when a hook disagrees with
-the declared mode. Every branch is a WARN, never a FAIL, because a policy
-divergence is a fleet fact rather than a broken install, and every branch but
-the free\-tier one carries an exact fix. The grokbot check appears only where
-Grok Bot is installed, xAI's always\-on desktop agents app and a different
-product from the Grok Build CLI. It is a warning that carries no fix, because
-no skarn command changes what it reports: skarn states the posture and leaves
-what to do about it to you. When the daemon\-connection state is present the
-warning names the always\-on local\-exec daemon that lets a cloud agent
-execute here, and its egress tunnel when that is on; when only the app root is
-found it reports plain presence and claims no channel. Detection is stat\-only
-over ~/.grokbot/ and the macOS app root. The one file skarn opens there is
-~/.grokbot/settings.json, for its two posture flags, and it is read only once
-skarn has proved that path is that file and nothing else \- not a link, not a
-hard link to a credential file, not a pipe \- so no daemon or OAuth credential
-value can reach the report. On Windows doctor reads the arm that machine runs:
-a $env:SKARN_GUARD_LOG assignment that opens a PowerShell arm, or opens its
-leading if block, is the hook's log, a double\-quoted $env:USERPROFILE path in
-it resolves against USERPROFILE, and guard_log_<agent> checks that file; a
-hook with no such assignment and no \-\-log flag reports logging disabled. A
-hook with no Windows arm is read under the same rules, where a POSIX VAR=x cmd
-prefix does not parse, so doctor reports no hook wired for it.
-config_drift_<agent> takes the executable and the log of each arm from that
-arm and compares everything else, on every OS, so a flag, a wrapper or a
-missing event on either arm still warns, and so does a log the guard would
-refuse. On Windows an entry an earlier setup wrote with a backslash path on
-its POSIX arm warns until setup \-\-update replaces it. A POSIX\-only entry
-that an earlier re\-run left behind reads as foreign, and doctor does not name
-it. Check ids (binary, license, eula, agent_config_<agent>,
-guard_command_<agent>, guard_scope_<agent>, config_drift_<agent>,
-guard_log_<agent>, self_test_<agent>, guard_conformance_<agent>, grokbot,
+as protection. The sources, in the order they outrank each other, are the
+organization's server\-managed settings delivered at sign\-in from the
+claude.ai admin console or a self\-hosted gateway, read from the copy Claude
+Code caches in remote\-settings.json in its config directory
+(CLAUDE_CONFIG_DIR, else ~/.claude), then an MDM/OS\-level policy (the Windows
+HKLM SOFTWARE\ePolicies\eClaudeCode key, or the macOS managed\-preferences
+plist), then the system managed\-settings.json with its managed\-settings.d/
+drop\-in directory, then the user\-writable HKCU key. A cached document that
+is an empty object is absent, since Claude Code caches one for an organization
+with no server\-managed settings; any other cached document wins, so a system
+file's hooks are inert beside it even when the cached document carries no
+hooks. Under SKARN_MANAGED_ROOT the cache is read below the staging root like
+every other managed source. When the highest\-ranked managed source sets
+managedSourcesBehavior to merge (Claude Code 2.1.242 and later), Claude Code
+combines the sources instead, so doctor keeps every lower source's hooks
+running, except the user\-writable HKCU key, which never merges; a source
+carrying only managedSourcesBehavior or wslInheritsWindowsSettings does not
+win the tier. One more sits above all of them and doctor cannot read it: a
+policyHelper executable that computes managed settings at startup. A hook at
+the retired C:\eProgramData\eClaudeCode\emanaged\-settings.json is never
+counted. On WSL the whole Windows policy chain is out of reach of a Linux
+binary and outranks /etc/claude\-code. The FILES section documents what doctor
+reports for each of these. Gemini is the one host whose managed layer is NOT
+read first. Its precedence is system\-defaults, then user, then project, then
+the system settings file on top, which has the final say, and doctor reports
+its layers in exactly that order. Hook arrays still concatenate across all
+four, so every present layer runs. What turns hooks off is hooksConfig rather
+than a lockdown key: enabled is a single value and the highest layer that sets
+it wins, disabled is a list of hook names unioned across every layer, and a
+hook either switch silences is reported inert rather than counted as
+protection. A committed project hook gets its own guard\-command verdicts. An
+absolute machine\-local path or an unrendered __SKARN_PATH__ placeholder
+FAILs, because that file protects nobody but its author. A PATH\-resolved
+command that does not resolve on this machine FAILs with the install command
+as the fix, since the hook exits 0 here and the repo is not protecting this
+machine. Outside the session_stores check, doctor never probes a UNC path
+(\e\eserver\eshare or //server/share) or a local link that reaches one; a
+mapped drive letter is not recognized as one. The session_stores check runs
+session discovery, which reads a home or a store root spelled as a network
+path. When such an entry comes on PATH before the first local entry holding
+skarn, or a hook names a skarn on such a path, the check WARNs that it cannot
+confirm the binary, and a guard log on such a path WARNs without being opened.
+Cursor at project scope WARNs naming the GUI\-PATH gap, the documented cost of
+a portable committed config. A committed log destination other than the
+portable per\-user default FAILs whichever arm of the hook carries it,
+including the arm this machine does not run, because that arm runs on a
+teammate's machine. An arm that does not run skarn is not read. The license
+check WARNs when there is no license at all (check does not run, exit 7; the
+guard still works, as do assess and the recall commands without
+\-\-evidence\-home, which requires Pro) and FAILs only when a license is
+present but broken. The eula check PASSes when an EULA acceptance is recorded,
+showing the accepted version, timestamp, and method, and WARNs when none is,
+with fix `skarn eula accept`; doctor itself never asks, so a diagnostic is
+never blocked by the acceptance gate. The guard\-scope check WARNs when a hook
+wired with \-\-guard\-mode enforce runs on an unlicensed binary or on the free
+tier, where the guard silently runs audit: it records the would\-be verdict
+and blocks nothing. The guard\-conformance check appears only when a managed
+layer declares a skarn hook, and answers whether this machine runs what the
+org declared. It WARNs when the managed layer declares enforce on an
+unlicensed binary or on the free tier (the fleet is observing, not blocking),
+when the declared command does not resolve to an executable or names a UNC
+path doctor does not probe (the managed config alone deploys nothing, so the
+binary must ride the same MDM payload), when a declared event is not gated, or
+when a hook disagrees with the declared mode. Every branch is a WARN, never a
+FAIL, because a policy divergence is a fleet fact rather than a broken
+install, and every branch but the free\-tier one carries an exact fix. The
+grokbot check appears only where Grok Bot is installed, xAI's always\-on
+desktop agents app and a different product from the Grok Build CLI. It is a
+warning that carries no fix, because no skarn command changes what it reports:
+skarn states the posture and leaves what to do about it to you. When the
+daemon\-connection state is present the warning names the always\-on
+local\-exec daemon that lets a cloud agent execute here, and its egress tunnel
+when that is on; when only the app root is found it reports plain presence and
+claims no channel. Detection is stat\-only over ~/.grokbot/ and the macOS app
+root. The one file skarn opens there is ~/.grokbot/settings.json, for its two
+posture flags, and it is read only once skarn has proved that path is that
+file and nothing else \- not a link, not a hard link to a credential file, not
+a pipe \- so no daemon or OAuth credential value can reach the report. On
+Windows doctor reads the arm that machine runs: a $env:SKARN_GUARD_LOG
+assignment that opens a PowerShell arm, or opens its leading if block, is the
+hook's log, a double\-quoted $env:USERPROFILE path in it resolves against
+USERPROFILE, and guard_log_<agent> checks that file; a hook with no such
+assignment and no \-\-log flag reports logging disabled. A hook with no
+Windows arm is read under the same rules, where a POSIX VAR=x cmd prefix does
+not parse, so doctor reports no hook wired for it. config_drift_<agent> takes
+the executable and the log of each arm from that arm and compares everything
+else, on every OS, so a flag, a wrapper or a missing event on either arm still
+warns, and so does a log the guard would refuse. On Windows an entry an
+earlier setup wrote with a backslash path on its POSIX arm warns until setup
+\-\-update replaces it. A POSIX\-only entry that an earlier re\-run left
+behind reads as foreign, and doctor does not name it. The claude_config_dirs
+check appears once claude is inspected, and claude is inspected whenever such
+a directory exists. It lists every Claude Code config directory skarn setup
+\-\-config\-dir all would take: for each one, the guard hooks in its
+settings.json and those in its cached organization managed settings. A
+directory without a cached document is covered by the system managed settings
+when they wire the guard; a cached document displaces them for that directory.
+It WARNs when one directory runs both its local hooks and managed hooks,
+because those events reach the guard twice. When the managed hooks cover every
+local event the fix is skarn setup \-\-agent claude \-\-config\-dir <dir>
+\-\-remove; when the local hooks cover more, removing them would drop that
+coverage, so the fix is to add the missing events to the managed settings
+first. Local hooks under allowManagedHooksOnly do not run and do not count,
+including a lockdown from the system managed settings that a cached document
+set to merge leaves in force. It WARNs when a directory runs no guard hook:
+the fix is skarn setup \-\-agent claude \-\-config\-dir <dir>, or adding the
+hooks to the organization's managed settings when allowManagedHooksOnly
+silences local hooks there. It also WARNs, naming the file and a command to
+inspect it, when a file in a directory cannot be parsed or sits on a network
+path, which doctor never opens; when the system managed settings a directory
+relies on cannot be fully read; and when the home directory cannot be listed.
+Check ids (binary, license, eula, agent_config_<agent>, guard_command_<agent>,
+guard_scope_<agent>, config_drift_<agent>, guard_log_<agent>,
+self_test_<agent>, guard_conformance_<agent>, claude_config_dirs, grokbot,
 session_stores, cache_dir, rule_age) are a stable, greppable contract for
 fleet scripts. A failure exits 1; a warning never does; \-\-json is a data
 mode that always exits 0 once a report is rendered, with two refusals that
@@ -252,15 +284,25 @@ inside Claude Code as the way to see which source won. Read\-only; never
 written.
 .TP
 \fBserver\-managed settings (claude.ai admin console or a self\-hosted Claude apps gateway)\fR
-Claude Code's remotely delivered managed settings, fetched at sign\-in with no
-local file on the machine, and the policyHelper executable that can compute
-managed settings at startup. Both outrank every local managed source and,
-because Claude Code reads only its highest\-precedence managed source, both
-silence the file and registry policies doctor can read. Doctor cannot read
-either, so a fleet whose hooks arrive only through one of them sees its
-machines report as unwired. Declared here so the set of managed delivery
-surfaces is complete. Confirm the winning source on a machine with /status
-inside Claude Code, which names the delivery channel it loaded.
+Claude Code's remotely delivered managed settings, fetched at sign\-in, and
+the policyHelper executable that can compute managed settings at startup. Both
+outrank every local managed source and, because Claude Code reads only its
+highest\-precedence managed source, both silence the file and registry
+policies below them. Claude Code caches the server\-managed document as
+remote\-settings.json in its config directory (CLAUDE_CONFIG_DIR, else
+~/.claude), beside remote\-settings.json.signature.json and
+remote\-settings.json.synced\-at, and doctor reads that cache as claude's top
+managed layer: guard hooks found there are reported as wired via organization
+managed settings, and the file and registry policies below it are inert. An
+empty object is what Claude Code caches for an organization with no
+server\-managed settings, and doctor treats it as absent. The cache reflects
+the last sync, so a machine that has not signed in since the organization
+changed its settings reports what it last fetched; under SKARN_MANAGED_ROOT it
+is read below the staging root. Doctor cannot read a policyHelper output, so a
+fleet whose hooks arrive only through one sees its machines report as unwired.
+Declared here so the set of managed delivery surfaces is complete. Confirm the
+winning source on a machine with /status inside Claude Code, which names the
+delivery channel it loaded. Read\-only; never written.
 .TP
 \fB/Library/Managed Preferences/com.anthropic.claudecode.plist\fR
 Claude Code's macOS managed\-preferences domain, and the macOS half of the
@@ -392,49 +434,49 @@ $GEMINI_CLI_HOME/.gemini/settings.json instead. Setup and doctor still use
 ~/.gemini/settings.json.
 .TP
 \fB~/.grok/hooks/skarn.json\fR
-Grok Build's user hook file for skarn, written whole by skarn setup \-\-agent
-grok and read by doctor as the setup\-owned half of grok's user layer. Grok
-loads every *.json in ~/.grok/hooks, so skarn owns a file of its own there and
-never merges into a foreign one; doctor folds the directory's other files into
-the same layer, so a hook wired by hand under another name still counts.
-$GROK_HOME moves the whole directory.
+Grok Build CLI's user hook file for skarn, written whole by skarn setup
+\-\-agent grok and read by doctor as the setup\-owned half of grok's user
+layer. Grok loads every *.json in ~/.grok/hooks, so skarn owns a file of its
+own there and never merges into a foreign one; doctor folds the directory's
+other files into the same layer, so a hook wired by hand under another name
+still counts. $GROK_HOME moves the whole directory.
 .TP
 \fB.grok/hooks/skarn.json\fR
-Grok Build's project hook file for skarn, written by skarn setup \-\-agent
+Grok Build CLI's project hook file for skarn, written by skarn setup \-\-agent
 grok \-\-scope project and meant to be committed. Grok runs a project hook
 only after the folder is trusted (/hooks\-trust, or launching with \-\-trust);
 until then it skips the file silently, so doctor reports that layer as inert
 rather than as protection.
 .TP
 \fB~/.grok/trusted_folders.toml\fR
-Grok Build's folder\-trust store, the single gate for whether a repository's
-own hooks, MCP servers, and LSP servers run. Doctor reads it to decide whether
-a project hook layer counts: a grant covers its folder and cascades to
-subdirectories, the nearest recorded folder wins (so an explicit untrust beats
-an ancestor's grant), and an over\-broad key naming the filesystem root or the
-home directory is ignored the way grok ignores it. A store skarn cannot read
-or parse is reported as a coverage gap, never as an absent grant. Read\-only;
-never written.
+Grok Build CLI's folder\-trust store, the single gate for whether a
+repository's own hooks, MCP servers, and LSP servers run. Doctor reads it to
+decide whether a project hook layer counts: a grant covers its folder and
+cascades to subdirectories, the nearest recorded folder wins (so an explicit
+untrust beats an ancestor's grant), and an over\-broad key naming the
+filesystem root or the home directory is ignored the way grok ignores it. A
+store skarn cannot read or parse is reported as a coverage gap, never as an
+absent grant. Read\-only; never written.
 .TP
 \fB/etc/grok/managed_config.toml, ~/.grok/managed_config.toml\fR
-Grok Build's organization\-distributed config, root\-owned at the system path
-and server\-synced at the user path. Doctor reads the [[hooks.<Event>]] groups
-through a scoped reader that takes both documented handler notations (an
-inline\-table array and the nested [[hooks.<Event>.hooks]] form) and reports
-them as managed precedence layers. Grok has no managed\-only lockdown key, so
-these layers add hooks and never silence the others. The system path exists on
-Unix only; grok resolves no system config directory on Windows. Read\-only;
-never written.
+Grok Build CLI's organization\-distributed config, root\-owned at the system
+path and server\-synced at the user path. Doctor reads the [[hooks.<Event>]]
+groups through a scoped reader that takes both documented handler notations
+(an inline\-table array and the nested [[hooks.<Event>.hooks]] form) and
+reports them as managed precedence layers. Grok has no managed\-only lockdown
+key, so these layers add hooks and never silence the others. The system path
+exists on Unix only; grok resolves no system config directory on Windows.
+Read\-only; never written.
 .TP
 \fB/etc/grok/requirements.toml, ~/.grok/requirements.toml\fR
-Grok Build's requirements layer, the highest\-authority config tier an
+Grok Build CLI's requirements layer, the highest\-authority config tier an
 organization distributes. Doctor reads its hooks with the same scoped reader
 as managed_config.toml and reports them as managed layers, which is what makes
 a skarn hook declared there visible to the fleet conformance check. The system
 path exists on Unix only. Read\-only; never written.
 .TP
 \fB~/.grok/config.toml\fR
-Grok Build's user config. Doctor reads two things from it: the
+Grok Build CLI's user config. Doctor reads two things from it: the
 [[hooks.<Event>]] groups a user can declare there instead of in a hook file,
 and [folder_trust] enabled, which when false ungates every project hook (as
 does GROK_FOLDER_TRUST=0) and so decides whether an untrusted project layer is
@@ -482,13 +524,67 @@ Documents is the literal folder joined to HOME; CLINE_DIR does not move it.
 Setup writes only this user directory to avoid duplicate CLI invocations,
 using executable PreToolUse and UserPromptSubmit files on POSIX or
 PreToolUse.ps1 and UserPromptSubmit.ps1 on Windows. Doctor reports each file
-as part of the four peer directories.
+as part of the four peer directories. Vet reads each file whose name a loader
+for this directory accepts, whether or not it is executable: the extension
+accepts the exact names TaskStart, TaskResume, TaskCancel, TaskComplete,
+PreToolUse, PostToolUse, UserPromptSubmit, Notification, and PreCompact,
+extensionless on macOS and Linux and with .ps1 on Windows, and the SDK accepts
+TaskStart, TaskResume, TaskCancel, TaskComplete, TaskError, PreToolUse,
+PostToolUse, UserPromptSubmit, PreCompact, and SessionShutdown,
+case\-insensitively, with no extension or one of .sh, .bash, .zsh, .js, .mjs,
+\&.cjs, .ts, .mts, .cts, .py, and .ps1; vet rates each logical line, joining
+physical lines through a backslash, backtick, or open\-quote continuation, an
+unclosed Python bracket, or a trailing pipe, |&, or &&, and reports
+<file>:L<n> using the first physical line number; it inspects each path
+component, follows local links, and refuses network targets with
+NetworkPathRefused, reporting SymlinkLoop after eight links along the whole
+path, the links that reach the hook directory included, and NotARegularFile
+for a non\-regular file; it rates the first 16 KiB and reports
+HookScriptTruncated for a longer file, counts physical lines only in that
+prefix, including comments and blanks, and rates the first 256 physical lines
+with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
+logical line at either limit, but does not rate Python or JavaScript
+exfiltration through its own standard library with no shell\-shaped string, or
+a command assembled from string literals split across lines or joined with +.
+A JavaScript line whose code starts with // is a comment; a trailing or block
+comment is still rated. A hook file that is the same file as a credential
+store at its default location, which vet reads stat\-only, is never read and
+is reported as ClineOverrideAlias, and so is every hook while a credential
+store exists that vet cannot identify; a store relocated by an override never
+stops a hook from being rated. The Cline extension resolves Documents through
+the operating system (the Windows Documents folder, the Linux XDG documents
+directory), so when that folder is redirected or localized, vet reads this
+literal path and not the folder the extension loads.
 .TP
 \fB~/.cline/hooks/\fR
 Cline's CLI\-only user hook directory, relocated to <CLINE_DIR>/hooks when
 CLINE_DIR is set. Doctor reads it as a peer of the shared user and two
 workspace directories. Setup never writes here, because the CLI also reads
-~/Documents/Cline/Hooks/ and would run duplicate hooks.
+~/Documents/Cline/Hooks/ and would run duplicate hooks. Vet reads each file
+whose name a loader for this directory accepts, whether or not it is
+executable: the SDK accepts TaskStart, TaskResume, TaskCancel, TaskComplete,
+TaskError, PreToolUse, PostToolUse, UserPromptSubmit, PreCompact, and
+SessionShutdown, case\-insensitively, with no extension or one of .sh, .bash,
+\&.zsh, .js, .mjs, .cjs, .ts, .mts, .cts, .py, and .ps1; vet rates each logical
+line, joining physical lines through a backslash, backtick, or open\-quote
+continuation, an unclosed Python bracket, or a trailing pipe, |&, or &&, and
+reports <file>:L<n> using the first physical line number; it inspects each
+path component, follows local links, and refuses network targets with
+NetworkPathRefused, reporting SymlinkLoop after eight links along the whole
+path, the links that reach the hook directory included, and NotARegularFile
+for a non\-regular file; it rates the first 16 KiB and reports
+HookScriptTruncated for a longer file, counts physical lines only in that
+prefix, including comments and blanks, and rates the first 256 physical lines
+with HookScriptLineBudgetExceeded for further lines; it rates an unfinished
+logical line at either limit, but does not rate Python or JavaScript
+exfiltration through its own standard library with no shell\-shaped string, or
+a command assembled from string literals split across lines or joined with +.
+A JavaScript line whose code starts with // is a comment; a trailing or block
+comment is still rated. A hook file that is the same file as a credential
+store at its default location, which vet reads stat\-only, is never read and
+is reported as ClineOverrideAlias, and so is every hook while a credential
+store exists that vet cannot identify; a store relocated by an override never
+stops a hook from being rated.
 .TP
 \fB.clinerules/hooks/\fR
 Cline's shared workspace hook directory, read by the extension and the CLI.
@@ -527,8 +623,11 @@ is not an agent config. Both harnesses run an agent's hooks only while a
 session selects that agent, so doctor names the agent files that carry a skarn
 hook and states V2 coverage as those agents only. Kiro skips an entry with
 enabled set to false in an upgraded agent's hooks array but runs it in the
-object form, and doctor counts each the way Kiro runs it. $KIRO_HOME moves the
-directory, and doctor then reports it as unverified for the V2 harness.
+object form, and doctor counts each the way Kiro runs it. Vet reads JSON agent
+configs and parses only the front matter of Markdown profiles, including
+nested agent directories up to the walk depth, for hooks, MCP servers, and
+blanket shell grants. $KIRO_HOME moves the directory, and doctor then reports
+it as unverified for the V2 harness.
 .TP
 \fB.kiro/agents/\fR
 The Kiro CLI's workspace agent configs, which skarn setup \-\-agent kiro
