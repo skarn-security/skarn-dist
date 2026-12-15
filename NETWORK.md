@@ -19,6 +19,10 @@ Everything else is offline: `check` (without `--update-rules`), `assess`, `vet`,
 
 `skarn mcp` opens no socket at all, in either direction. It reads stdin and writes stdout of the process that spawned it, and its tools read the session files `assess` reads and the configuration files `skarn vet` reads at the server's working directory. `assess` also reads the configuration of every project Claude Code records.
 
+## Files on a network share
+
+Skarn opens no network connection of its own to read an evidence home and sends nothing from it off the machine. When the home you name is on a network share, your operating system reads those files over the network. The procedure for examining a copied home is [FORENSICS.md](FORENSICS.md).
+
 ## Sidecars under integrations/
 
 The three kits under `integrations/`, `fleet`, `anthropic-compliance` and `purview`, are separate integration kits that an organization deploys on its own schedule with its own credentials. None is the `skarn` binary, and none changes the two-row table above. The fleet kit carries no process of its own since fleet aggregation and the readout moved into the binary as `skarn fleet`, which opens no socket. `integrations/anthropic-compliance/export.py` is one kit process that does: it connects to `https://api.anthropic.com`, or to a loopback `http` origin for its own tests, and sends the operator's Compliance Access Key from `$ANTHROPIC_COMPLIANCE_ACCESS_KEY` in an `x-api-key` header. It refuses every other destination before a request is built, refuses userinfo in the authority, never follows a redirect, and disables ambient proxy configuration for a loopback destination for the same reason the binary passes `--noproxy` below. For any other destination, the exporter honors the proxy the environment names and, on Windows, also the proxy in the current user's Internet Settings registry configuration, which it consults only when the environment yields no proxy setting at all; a variable whose name ends in `_proxy` or `_PROXY` and carries a non-empty value, `no_proxy` included, suppresses the registry read, an empty value does not, and `HTTP_PROXY` is disregarded when `REQUEST_METHOD` is also set. `integrations/purview/graph/forwarder.py` is the other kit process that opens a socket. It connects to `https://login.microsoftonline.com` to obtain a token for the organization's own Entra application with the client secret from `$SKARN_PURVIEW_CLIENT_SECRET`, and to `https://graph.microsoft.com` to post AI interactions into the organization's own Microsoft Purview tenant, as text Skarn has already masked in `skarn export` output. It accepts a loopback `http` origin for either only for its own tests, refuses every other destination and userinfo in the authority before a request is built, verifies TLS with a client context it builds itself, never follows a redirect, disables ambient proxy configuration for a loopback destination, and for the two Microsoft destinations applies the same proxy rules as the exporter. The other directories under `integrations/` hold editor plugins, managed-settings templates, and CI wrappers rather than kit processes. Two of those wrappers, the GitHub Action (`integrations/github-action/scripts/scan.sh`) and the Copilot cloud-agent setup (`integrations/copilot-cloud-agent/copilot-setup-steps.yml`), download the released `skarn` binary and its published checksums from the `skarn-dist` release page with `curl` during their own install step and verify the binary against them before any scan runs; that is an install-time download of the binary, not a scan-time call by it. The binary is unchanged by any of this, so the two cases above remain the complete egress surface of `skarn`.
@@ -31,7 +35,7 @@ The URL policy is the whole policy, so nothing ambient may override it. Both cal
 
 ## What is never sent, by construction
 
-No telemetry, no crash reporting, no usage analytics, no update check, no license phone-home. Scan findings, session content, file paths, and redacted previews have no code path to any network operation. The scan works identically with the network cable unplugged.
+No telemetry, no crash reporting, no usage analytics, no update check, no license phone-home. Scan findings, session content, file paths, and redacted previews have no code path to any network operation. The scan works identically with the network cable unplugged, unless the files it reads are on a network share.
 
 ## Verify this yourself
 
@@ -42,12 +46,14 @@ strace -f -e trace=network skarn assess          # Linux
 sudo tcpdump -i any -n & skarn assess; kill %1    # macOS/Linux
 ```
 
-Or enforce the contract instead of trusting it - everything except the two opt-in commands works identically with the network denied:
+Or enforce the contract instead of trusting it - everything except the two opt-in commands works identically with the network denied, unless the files it reads are on a network share:
 
 ```
 unshare -n skarn assess                           # Linux, no network namespace
 firejail --net=none skarn check                   # Linux, firejail
 ```
+
+When the evidence home is on a network share, a packet capture on the host can also show file traffic that the operating system sends to the share. The network trace of the skarn process shows whether skarn itself tried to open a connection.
 
 ## Continuous enforcement
 

@@ -1,4 +1,4 @@
-.TH "SKARN-EXPORT" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
+.TH "SKARN-EXPORT" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
 .SH NAME
 skarn\-export \- Export sessions as text, json, ndjson, html; secrets masked
 .SH SYNOPSIS
@@ -89,17 +89,32 @@ that reading one needs, every \-\-user value matches nothing.
 \fB\-\-evidence\-home\fR \fIdir\fR
 Read a copied home's default session stores (Pro). For configuration
 discovery, Skarn reads the copied home's own assistant configuration. Skarn
-looks where this machine's operating system keeps each store, so a copy taken
-on another operating system can show fewer session or configuration rows. The
-Compliance API export root resolves under dir too, and reading it still needs
-Enterprise. Session discovery ignores store overrides, XDG_DATA_HOME,
-XDG_CONFIG_HOME and SKARN_COMPLIANCE_EXPORT_DIR. The license, EULA record,
-~/.skarn.json, caches and outputs stay with the examiner. Skarn ignores the
-copied .skarn.json. Skarn resolves ~/ in sessions_path under dir and reports
-skipped absolute paths. All history is in scope unless you specify \-\-hours,
-\-\-since or \-\-until. Only an explicit \-\-baseline applies. Assess reads
-the copied home's saved permission rules for saved_approvals when in scope.
-Vet reads only home\-layer configuration and refuses \-\-all\-projects and
+detects the layout from the copied home. AppData/Roaming or AppData/Local
+marks a Windows home. Library/Application Support marks a macOS home. If none
+of these directories exists, Skarn reads the home as Linux. One line on stderr
+names the layout Skarn reads and the markers the home holds. A link at a
+marker path, or an entry there that Skarn cannot examine, counts as that
+marker, is never followed, and is shown as (not examined). Use
+\-\-evidence\-os to set the layout. If you set a layout and the home holds a
+marker of another layout, a second stderr line names that marker. If a run
+finds no session, one more stderr line names \-\-evidence\-os, unless the
+second line was printed; vet reads no session and never prints it. If the home
+holds both a Windows marker and the macOS marker, Skarn exits 1 until you name
+the layout with \-\-evidence\-os. A partial Windows copy with only
+dot\-directories reads as Linux. Use \-\-evidence\-os windows for that copy.
+If the copy process changes the case of names, Skarn can read fewer stores. On
+a case\-insensitive volume, a marker matches regardless of case. If a home
+holds another system's marker, Skarn reads that layout. Use \-\-evidence\-os
+to select the intended layout. The Compliance API export root resolves under
+dir too, and reading it still needs Enterprise. Session discovery ignores
+store overrides, XDG_DATA_HOME, XDG_CONFIG_HOME and
+SKARN_COMPLIANCE_EXPORT_DIR. The license, EULA record, ~/.skarn.json, caches
+and outputs stay with the examiner. Skarn ignores the copied .skarn.json.
+Skarn resolves ~/ in sessions_path under dir and reports skipped absolute
+paths. All history is in scope unless you specify \-\-hours, \-\-since or
+\-\-until. Only an explicit \-\-baseline applies. Assess reads the copied
+home's saved permission rules for saved_approvals when in scope. Vet reads
+only home\-layer configuration and refuses \-\-all\-projects and
 \-\-project\-only. Inventory reads sessions and home\-layer configuration. Its
 \-\-project filter applies only to sessions. Check writes the same
 skarn.inventory line with \-\-format ndjson and refuses \-\-drop,
@@ -120,7 +135,88 @@ or 5 (insufficient tier) before evidence access. Input files can reside
 anywhere. JSON, SARIF, NDJSON and the audit record have no dedicated
 evidence\-home field. Finding paths show the directory. The evidence pack
 names it on one line. For check, \-\-fail\-on\-scan\-error fails incomplete
-scans. Requires a Pro license.
+scans. Skarn opens no network connection of its own to read an evidence home
+and sends nothing from it off the machine. When the home you name is on a
+network share, your operating system reads those files over the network.
+Requires a Pro license.
+.TP
+\fB\-\-evidence\-os\fR \fIlayout\fR
+Use this layout to read the copied home. Requires \-\-evidence\-home. Use
+windows, macos or linux. One of: windows, macos, linux. Requires a Pro
+license.
+.TP
+\fB\-\-manifest\fR \fIpath\fR
+Write a manifest of every file Skarn read under the evidence home to this new
+file, as JSON Lines in UTF\-8: a header line, one line per file sorted by the
+bytes of its relative path, and a summary line. Requires \-\-evidence\-home.
+The header carries record header, schema 1, the skarn version, the verb,
+evidence_home, layout, layout_source (detected, or forced when
+\-\-evidence\-os was given) and started. Each file line carries record file,
+path (the path relative to the evidence home, with / between components;
+path_hex, the lowercase hex of the bytes, replaces it when the name is not
+valid UTF\-8), hosts (the assistants whose code read the file), size, mtime_ns
+and mtime from the first open, status, completed_bytes, sha256 and
+final_checked when the status is hashed, error when it is unreadable, and
+neither when it is moving. The summary line counts files, hashed, moving,
+unreadable, unresolved, final_unchecked and completed_bytes and carries
+finished. A file is listed when Skarn made at least one read call on it, a
+4\-byte probe included, whatever the call returned; a file Skarn only opened
+to check its size or type, or never opened, is not listed, and neither is an
+input Skarn reads for itself, even one stored under the evidence home
+(\-\-rules, \-\-policy, \-\-baseline, \-\-sbom, the canary file, the PII key
+file, ~/.skarn.json, the license file), nor anything outside the evidence
+home. Skarn hashes bytes as its readers consume them. At the end of the run it
+reopens each file that no read covered whole, checks that the device, inode,
+size and modification time still match the first open, and reads from the
+first byte the in\-order hash has not seen to the end, so every sha256 equals
+what sha256sum prints for the file; bytes a reader took out of order, such as
+SQLite pages, are read again, so a page\-served store can cost up to its size
+again, and completed_bytes reports that cost. A file whose identity, size or
+time changed during the run is moving and carries no digest; one Skarn could
+not read to the end is unreadable and names the error. Finally Skarn checks
+each hashed file once more without reading it; final_checked false means that
+check could not be made. That check shows the file matched at the moment it
+was observed, not throughout the run: a rewrite that keeps the device, inode,
+size and modification time between observations is not seen. A file is keyed
+by the exact name Skarn opened it under, so two hard links to one file, or two
+letter\-case spellings of one name on a case\-insensitive volume, are two
+entries with one digest. Under \-\-personal\-data a detected personal\-data
+value inside path, path_hex or the header's evidence home is masked as on
+every other surface, a whole path component that percent\-decodes to such a
+value included, and the entry keeps its size, time and digest, so you can
+match the file by digest. The manifest is created with owner\-only permissions
+on macOS and Linux (on Windows it takes the permissions of its directory) in
+the directory Skarn opened before reading any evidence, and is published with
+a link that never replaces an existing name; a failed write can leave a
+private temporary file with a hex name beside it. Skarn refuses the run with
+exit 1 before reading any evidence when a file, a directory or a link already
+stands at the path, the directory does not exist, the path or its directory
+lies under the evidence home, or the path names another output of the run
+(letter case ignored); it exits 6 when it cannot check the path. A run that
+ends on a usage error or a scan failure writes no manifest. A manifest that
+cannot be completed or written, a name that appears at the path during the
+run, a file that is replaced at the path while Skarn publishes it, or a
+directory that moved under the evidence home exits 6 with one stderr line, and
+no report follows on check. Right after publishing, Skarn checks every output
+the run writes later, such as the \-\-audit\-log record or the
+\-\-baseline\-create file: one that resolves to the manifest itself is refused
+with exit 6, nothing is written there and the manifest stays. After a
+successful write, stderr gives one line for each of moving, unreadable,
+unresolved (files opened under the evidence home whose path could not be
+placed there, not listed) and final_unchecked that is not zero; on check and
+vet \-\-fail\-on\-scan\-error turns any of them into exit 6. On assess any of
+them makes the terminal summary and the Markdown and HTML reports say coverage
+was incomplete and name the manifest numbers. When export or stats cannot
+write its \-o file, it exits 1 and writes no manifest. Two assumptions bound
+what the manifest proves: no other user can write its directory during the
+run, and nothing renames or relinks the evidence home's directories, any
+output, or any output's directory while the run is writing. Skarn catches a
+breach where it is cheap to see: a directory renamed around an open, the
+manifest's directory moved before the create or before the link, a file
+swapped in after the link, and a later output that names the manifest. It does
+not catch a later output whose directory is redirected onto the manifest's
+directory after that check, because the writer resolves the name again.
+Requires a Pro license.
 .SH "SEE ALSO"
 skarn(1)
 .SH COPYRIGHT

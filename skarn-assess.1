@@ -1,4 +1,4 @@
-.TH "SKARN-ASSESS" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
+.TH "SKARN-ASSESS" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
 .SH NAME
 skarn\-assess \- Scan every AI session, print a redacted summary. Free, no
 license
@@ -6,7 +6,12 @@ license
 \fBskarn\fR \fBassess\fR [options]
 .SH DESCRIPTION
 Scan every AI session on this machine and print a friendly risk summary, with
-an optional shareable redacted report and a scoped incident dossier. Outside a
+a shareable redacted report and a scoped incident dossier. Without \-o,
+\-\-json, \-\-dossier or \-\-no\-report it writes the report as HTML to
+skarn\-report\-YYYYMMDD\-HHMM.html in the current directory, named for the
+local time the run started, and prints the report's absolute path. With
+\-\-evidence\-home, a default report whose path lies under the evidence home
+is refused like an \-o path there, with exit 1 before the scan. Outside a
 dossier it also lists any credential saved in an assistant's permission rules,
 which it reads on this machine from the configuration files that skarn vet
 \-\-all\-projects reads. Free, no config, no license on this machine. Reading
@@ -20,8 +25,16 @@ fleet\-managed one.
 .PP
 The zero\-config machine\-scan wedge: scan every AI coding session on the
 machine and print a friendly risk summary, no flags and no license. Reading a
-copied home with \-\-evidence\-home requires Pro. \-o writes a shareable
-redacted report (HTML or Markdown); \-\-json emits the redacted scan for
+copied home with \-\-evidence\-home requires Pro. Detecting personal data with
+\-\-personal\-data requires Pro too. Without \-o, \-\-json, \-\-dossier or
+\-\-no\-report it writes a shareable redacted HTML report to
+skarn\-report\-YYYYMMDD\-HHMM.html in the current directory and prints the
+report's absolute path, as a clickable file link (OSC 8) when stdout is a
+terminal and \-\-no\-color is not given (a path that holds a detected
+credential is printed masked and without the link); \-o names the file instead
+(for example \-o report.html, or a .md name for Markdown), \-\-no\-report
+skips it, and with \-\-evidence\-home a default report under the evidence home
+is refused like an \-o path there. \-\-json emits the redacted scan for
 scripting. The scan is scoped by the same filters as check. The Findings line
 says how many critical findings are attack chains or behaviors with no secret
 value, so a reader knows why the exposures list below can hold fewer rows than
@@ -48,50 +61,58 @@ settings.json for that row and gemini home policies/ followed by the file name
 for a user policy. A credential from Codex CLI's user rules files carries the
 anchor codex_home and a path relative to that directory, such as
 rules/default.rules, in \-\-json, and the reports show codex home followed by
-that path. A project Claude Code never recorded is read only when assess
-starts in it, so the section can differ by start directory. The section stays
-outside the risk score, the severity and finding counts, the risk band and the
-exit code: a configuration file that could not be read or was not fully
-scanned is a gap named inside the section, never an exit 6, and never part of
-the session coverage sentence. On a live home, the terminal summary gives the
-section one line, after the next\-step lines and before the share line, and
-only when the section lists a credential or did not complete; the line counts
-the rules and the files that carry them and names skarn assess \-o report.html
-as the place that lists every one. \-\-cli keeps the rows of the assistants
-that map to that tool, and every row is high, so \-\-severity low, medium or
-high keeps them all. \-\-project, \-\-session, \-\-user and \-\-severity
-critical leave the section out of scope, and assess reads no assistant
-configuration file for it; \-\-hours and \-\-baseline do not change it. With
-\-\-evidence\-home, the same filters apply. When the section is in scope,
-assess checks the copied home's own configuration. An existing directory typed
-in a refused home spelling produces one gap at the home, and assess reads no
-configuration there. Even when the section lists no credential, the terminal
-summary and the Markdown and HTML reports include the sentence `Read from the
-evidence home's own configuration files; project files and the system layer
-were not read.` Each half of the output is masked with what the other half
-detected: the section with every value the session scan detected, including
-values below the requested severity, and the session fields, such as contexts
-and project names, with every value vet detected in configuration. For a VS
-Code terminal auto\-approve key, the session fields are also masked with the
-regular\-expression\-escaped spelling VS Code saves the value in and with the
-whole key as JSON decodes it, slashes and anchors included; a transcript that
-quotes a settings file's own bytes in another spelling, such as a JSON escape,
-is not matched. A detected value shorter than 16 bytes, or its escaped
-spelling, that a session field writes directly between letters or digits is
-not masked there. Assess counts a link on a session store path that Skarn does
-not follow as check does, prints its lines on stderr after the summary or the
-\-\-json output, and lists them in the Markdown and HTML reports, the
-\-\-dossier ones included.
+that path. A credential from the settings.json, settings.local.json or
+\&.claude.json of a Claude Code config directory named by CLAUDE_CONFIG_DIR or
+SKARN_CLAUDE_DIRS carries the anchor claude_config_dir and that file name in
+\-\-json, and the reports show the variable that names the directory, such as
+$CLAUDE_CONFIG_DIR/settings.json or $SKARN_CLAUDE_DIRS[1]/settings.json, never
+the directory itself. A project Claude Code never recorded is read only when
+assess starts in it, so the section can differ by start directory. The section
+stays outside the risk score, the severity and finding counts, the risk band
+and the exit code: a configuration file that could not be read or was not
+fully scanned is a gap named inside the section, never an exit 6, and never
+part of the session coverage sentence. On a live home, the terminal summary
+gives the section one line, after the next\-step lines and before the share
+line, and only when the section lists a credential or did not complete; the
+line counts the rules and the files that carry them and names skarn assess \-o
+skarn\-report.html as the place that lists every one. \-\-cli keeps the rows
+of the assistants that map to that tool, and every row is high, so
+\-\-severity low, medium or high keeps them all. \-\-project, \-\-session,
+\-\-user and \-\-severity critical leave the section out of scope, and assess
+reads no assistant configuration file for it; \-\-hours and \-\-baseline do
+not change it. With \-\-evidence\-home, the same filters apply. When the
+section is in scope, assess checks the copied home's own configuration. An
+existing directory typed in a refused home spelling produces one gap at the
+home, and assess reads no configuration there. Even when the section lists no
+credential, the terminal summary and the Markdown and HTML reports include the
+sentence `Read from the evidence home's own configuration files; project files
+and the system layer were not read.` Each half of the output is masked with
+what the other half detected: the section with every value the session scan
+detected, including values below the requested severity, and the session
+fields, such as contexts and project names, with every value vet detected in
+configuration. For a VS Code terminal auto\-approve key, the session fields
+are also masked with the regular\-expression\-escaped spelling VS Code saves
+the value in and with the whole key as JSON decodes it, slashes and anchors
+included; a transcript that quotes a settings file's own bytes in another
+spelling, such as a JSON escape, is not matched. A detected value shorter than
+16 bytes, or its escaped spelling, that a session field writes directly
+between letters or digits is not masked there. Assess counts a link on a
+session store path that Skarn does not follow as check does, prints its lines
+on stderr after the summary or the \-\-json output, and lists them in the
+Markdown and HTML reports, the \-\-dossier ones included.
 .SH OPTIONS
 .TP
 \fB\-o\fR, \fB\-\-out\fR \fIfile\fR
-Write a self\-contained, redacted share report to this file; .md or .markdown
-renders Markdown, any other extension renders HTML. The report names a session
-file by its basename and a project by its display name, and writes a home
-directory inside a code\-context snippet as ~. The Markdown report ends each
-exposure line with the finding's confidence and adds likely test value when
-that flag is set, then the reach as the number of sessions and assistants when
-the value appeared in more than one session, and the execution when the
+Write the self\-contained, redacted share report to this file instead of the
+default skarn\-report\-YYYYMMDD\-HHMM.html in the current directory; .md or
+\&.markdown renders Markdown, any other extension renders HTML. The report names
+a session file by its basename and a project by its display name, or as p1, p2
+with \-\-anonymize\-projects, and writes a home directory inside a
+code\-context snippet as ~; \-\-anonymize\-projects replaces the names with
+p1, p2 and opaque tokens and leaves the snippet out. The Markdown report ends
+each exposure line with the finding's confidence and adds likely test value
+when that flag is set, then the reach as the number of sessions and assistants
+when the value appeared in more than one session, and the execution when the
 transcript records the content written or executed; the HTML report shows all
 of them in the finding drawer. Both reports carry the Act on this first
 section that the check text format prints, and its line of deprioritized
@@ -111,11 +132,19 @@ withheld when a detected value reaches into that component; any other locator
 that names a path or carries a masked value is withheld. When that section
 prints anything, a report with no session finding says No leaked credentials
 or attack patterns were found in AI coding sessions, without the word Clean.
-The file is written atomically as a new owner\-only file on macOS and Linux
-(on Windows it takes the permissions of its directory): a regular file at the
-path, or a symlink to one, is replaced by the new file; a device or FIFO at
-the path is written in place and keeps its own permissions, and so is a
-symlink to one of those or to a process stream such as /dev/stdout; a
+When the scan has an active finding, both reports carry an After a finding
+section and a glossary before the paid\-tier closing line, and the Markdown
+report also explains each class of finding present under What these findings
+mean; an HTML dossier carries both sections as well, and a Markdown dossier
+carries none of these sections. In the HTML report a click on a finding's
+description opens its drawer, the drawer explains the finding's class under
+What this means when the finding has one, and while a project or assistant
+filter is active a label above the findings list names it, with a Clear filter
+button. The file is written atomically as a new owner\-only file on macOS and
+Linux (on Windows it takes the permissions of its directory): a regular file
+at the path, or a symlink to one, is replaced by the new file; a device or
+FIFO at the path is written in place and keeps its own permissions, and so is
+a symlink to one of those or to a process stream such as /dev/stdout; a
 directory at the path is refused.
 .TP
 \fB\-\-json\fR
@@ -149,8 +178,8 @@ reports; each unreadable entry carries path and reason. The scan fields are
 masked with the values vet detected in configuration, as the reports are.
 .TP
 \fB\-\-offline\fR
-Disable all network access. Assess is already egress\-free; this is the
-belt\-and\-suspenders guarantee.
+Disable every network connection Skarn makes. Assess is already egress\-free;
+this is the belt\-and\-suspenders guarantee.
 .TP
 \fB\-\-hours\fR \fIn\fR
 Scan window in hours; 0 (the default) scans every session on the machine. The
@@ -198,7 +227,7 @@ Reading a copied home with \-\-evidence\-home requires Pro. With
 an explicit \-\-baseline.
 .TP
 \fB\-\-no\-color\fR
-Disable colored output.
+Disable colored output and the terminal link on the report path.
 .TP
 \fB\-\-dossier\fR \fIselector\fR
 Scope \-o and \-\-json to one incident dossier: one finding by its
@@ -207,8 +236,10 @@ reused credential matches every session it appears in. The dossier holds the
 redacted facts Skarn has for the selection, plus an explicit list of the CRA
 Article 14 reporting fields Skarn cannot supply. It is a local share artifact;
 Skarn does not file reports or determine severity. Every format names a
-project by its display name. The HTML and JSON dossiers name a session file by
-its basename, write a home directory inside a code\-context snippet as ~, and
+project by its display name, except an HTML or Markdown dossier written with
+\-\-anonymize\-projects, which follows that option. Without
+\-\-anonymize\-projects, the HTML and JSON dossiers name a session file by its
+basename, write a home directory inside a code\-context snippet as ~, and
 leave out the project root and the user and workspace ids. The Markdown
 dossier prints none of those fields except the basename of a selected session
 file that held a record the scan could not parse, and it states the coverage
@@ -228,17 +259,32 @@ that reading one needs, every \-\-user value matches nothing.
 \fB\-\-evidence\-home\fR \fIdir\fR
 Read a copied home's default session stores (Pro). For configuration
 discovery, Skarn reads the copied home's own assistant configuration. Skarn
-looks where this machine's operating system keeps each store, so a copy taken
-on another operating system can show fewer session or configuration rows. The
-Compliance API export root resolves under dir too, and reading it still needs
-Enterprise. Session discovery ignores store overrides, XDG_DATA_HOME,
-XDG_CONFIG_HOME and SKARN_COMPLIANCE_EXPORT_DIR. The license, EULA record,
-~/.skarn.json, caches and outputs stay with the examiner. Skarn ignores the
-copied .skarn.json. Skarn resolves ~/ in sessions_path under dir and reports
-skipped absolute paths. All history is in scope unless you specify \-\-hours,
-\-\-since or \-\-until. Only an explicit \-\-baseline applies. Assess reads
-the copied home's saved permission rules for saved_approvals when in scope.
-Vet reads only home\-layer configuration and refuses \-\-all\-projects and
+detects the layout from the copied home. AppData/Roaming or AppData/Local
+marks a Windows home. Library/Application Support marks a macOS home. If none
+of these directories exists, Skarn reads the home as Linux. One line on stderr
+names the layout Skarn reads and the markers the home holds. A link at a
+marker path, or an entry there that Skarn cannot examine, counts as that
+marker, is never followed, and is shown as (not examined). Use
+\-\-evidence\-os to set the layout. If you set a layout and the home holds a
+marker of another layout, a second stderr line names that marker. If a run
+finds no session, one more stderr line names \-\-evidence\-os, unless the
+second line was printed; vet reads no session and never prints it. If the home
+holds both a Windows marker and the macOS marker, Skarn exits 1 until you name
+the layout with \-\-evidence\-os. A partial Windows copy with only
+dot\-directories reads as Linux. Use \-\-evidence\-os windows for that copy.
+If the copy process changes the case of names, Skarn can read fewer stores. On
+a case\-insensitive volume, a marker matches regardless of case. If a home
+holds another system's marker, Skarn reads that layout. Use \-\-evidence\-os
+to select the intended layout. The Compliance API export root resolves under
+dir too, and reading it still needs Enterprise. Session discovery ignores
+store overrides, XDG_DATA_HOME, XDG_CONFIG_HOME and
+SKARN_COMPLIANCE_EXPORT_DIR. The license, EULA record, ~/.skarn.json, caches
+and outputs stay with the examiner. Skarn ignores the copied .skarn.json.
+Skarn resolves ~/ in sessions_path under dir and reports skipped absolute
+paths. All history is in scope unless you specify \-\-hours, \-\-since or
+\-\-until. Only an explicit \-\-baseline applies. Assess reads the copied
+home's saved permission rules for saved_approvals when in scope. Vet reads
+only home\-layer configuration and refuses \-\-all\-projects and
 \-\-project\-only. Inventory reads sessions and home\-layer configuration. Its
 \-\-project filter applies only to sessions. Check writes the same
 skarn.inventory line with \-\-format ndjson and refuses \-\-drop,
@@ -259,7 +305,150 @@ or 5 (insufficient tier) before evidence access. Input files can reside
 anywhere. JSON, SARIF, NDJSON and the audit record have no dedicated
 evidence\-home field. Finding paths show the directory. The evidence pack
 names it on one line. For check, \-\-fail\-on\-scan\-error fails incomplete
-scans. Requires a Pro license.
+scans. Skarn opens no network connection of its own to read an evidence home
+and sends nothing from it off the machine. When the home you name is on a
+network share, your operating system reads those files over the network.
+Requires a Pro license.
+.TP
+\fB\-\-no\-report\fR
+Skip the default report file. Without \-o, \-\-json, \-\-dossier or this flag,
+assess writes a shareable redacted HTML report named
+skarn\-report\-YYYYMMDD\-HHMM.html, after the local time the run started, into
+the current directory and prints the report's absolute path. It writes the
+report as a new owner\-only file on macOS and Linux and never replaces an
+existing file: when the name is taken it uses the first free name with a \-2
+to \-99 suffix. When the report cannot be written, for example in a read\-only
+directory or when every suffix is taken, assess prints one line on stderr
+naming the path and the reason, and still exits 0. With \-\-evidence\-home, a
+default report whose path lies under the evidence home is refused before the
+scan with exit 1; name an \-o path outside the evidence home or pass this
+flag. With \-o this flag is a usage error (exit 1); with \-\-json or
+\-\-dossier it changes nothing, because neither writes a default report.
+.TP
+\fB\-\-anonymize\-projects\fR
+Show projects as p1, p2 and so on in every report file assess writes (the
+default report, an \-o HTML or Markdown report, and a \-\-dossier report
+written with \-o), and leave out every field that can carry a name:
+code\-context snippets, session file names and session ids (replaced with
+opaque tokens such as f1 and s1), tool names, the configuration file
+locations, locators and previews of saved permission rules, and the evidence
+home path. A tool that is not built into Skarn shows as custom, and a
+timestamp that is not a plain RFC 3339 UTC time is left out. Rule ids,
+descriptions, severities, redacted secret previews and fingerprints stay. Each
+report states the replacement in one line, and the summary line that names the
+report adds the label range. A dossier numbers its own projects, files,
+sessions and attack chains within the dossier, leaves out the reach counts of
+the whole scan, and carries a fresh run id. The terminal summary keeps the
+real names. Assess refuses this flag with exit 1 together with \-\-json,
+\-\-no\-report, \-\-dossier without \-o, \-\-rules (a custom rules file's ids
+and descriptions are free text), or an \-o path that is a stream, device or
+FIFO such as /dev/stdout.
+.TP
+\fB\-\-personal\-data\fR
+Also load the bundled personal\-data rules (Pro). pii\-iban reports an IBAN
+from any of the 27 EU member states that passes the ISO 13616 check digits and
+the country's account\-number structure, and pii\-de\-tax\-id reports a German
+tax identification number (Steuer\-ID) that passes its check digit and
+digit\-repetition rule when a keyword such as Steuer\-ID or IdNr appears in
+the same text; both report high. pii\-de\-id\-card and pii\-de\-passport
+report a nine\-character German identity card or passport serial number in
+text that contains a keyword such as Personalausweis or Reisepass, at medium.
+Every output prints a detected value as ****. With this option, check and
+assess also replace a detected value with **** wherever it appears in a path,
+filter, lineage value, dossier selector or dossier session id they echo, and a
+warning about a \-\-baseline or \-\-feed file that could not be read names the
+option instead of the path. A session id that would print the same as another
+once masked is shown with #2, #3 and so on, and assess \-\-dossier selects a
+session by its raw id or by the masked id the output shows. Without a usable
+license check and assess exit 7, and with a license that does not cover Pro
+they exit 5, both before any rule loads. If a rule from \-\-rules,
+\-\-ai\-rules, the bundled rules or the rule feed uses one of the ids
+pii\-iban, pii\-de\-tax\-id, pii\-de\-id\-card or pii\-de\-passport, the run
+exits 1 before any session is read and stderr names the id and where it came
+from. Every other command refuses this option with exit 1 before it does
+anything, and so do check with guard, \-\-audit\-verify, \-\-baseline\-merge,
+help, version or completion; a value \-\-personal\-data given to another
+command's option counts as the option. The recall commands, serve and guard do
+not load these rules, so they can print in clear a value this option detects.
+The findings map to OWASP LLM02:2025 and CWE\-359. Requires a Pro license.
+.TP
+\fB\-\-evidence\-os\fR \fIlayout\fR
+Use this layout to read the copied home. Requires \-\-evidence\-home. Use
+windows, macos or linux. One of: windows, macos, linux. Requires a Pro
+license.
+.TP
+\fB\-\-manifest\fR \fIpath\fR
+Write a manifest of every file Skarn read under the evidence home to this new
+file, as JSON Lines in UTF\-8: a header line, one line per file sorted by the
+bytes of its relative path, and a summary line. Requires \-\-evidence\-home.
+The header carries record header, schema 1, the skarn version, the verb,
+evidence_home, layout, layout_source (detected, or forced when
+\-\-evidence\-os was given) and started. Each file line carries record file,
+path (the path relative to the evidence home, with / between components;
+path_hex, the lowercase hex of the bytes, replaces it when the name is not
+valid UTF\-8), hosts (the assistants whose code read the file), size, mtime_ns
+and mtime from the first open, status, completed_bytes, sha256 and
+final_checked when the status is hashed, error when it is unreadable, and
+neither when it is moving. The summary line counts files, hashed, moving,
+unreadable, unresolved, final_unchecked and completed_bytes and carries
+finished. A file is listed when Skarn made at least one read call on it, a
+4\-byte probe included, whatever the call returned; a file Skarn only opened
+to check its size or type, or never opened, is not listed, and neither is an
+input Skarn reads for itself, even one stored under the evidence home
+(\-\-rules, \-\-policy, \-\-baseline, \-\-sbom, the canary file, the PII key
+file, ~/.skarn.json, the license file), nor anything outside the evidence
+home. Skarn hashes bytes as its readers consume them. At the end of the run it
+reopens each file that no read covered whole, checks that the device, inode,
+size and modification time still match the first open, and reads from the
+first byte the in\-order hash has not seen to the end, so every sha256 equals
+what sha256sum prints for the file; bytes a reader took out of order, such as
+SQLite pages, are read again, so a page\-served store can cost up to its size
+again, and completed_bytes reports that cost. A file whose identity, size or
+time changed during the run is moving and carries no digest; one Skarn could
+not read to the end is unreadable and names the error. Finally Skarn checks
+each hashed file once more without reading it; final_checked false means that
+check could not be made. That check shows the file matched at the moment it
+was observed, not throughout the run: a rewrite that keeps the device, inode,
+size and modification time between observations is not seen. A file is keyed
+by the exact name Skarn opened it under, so two hard links to one file, or two
+letter\-case spellings of one name on a case\-insensitive volume, are two
+entries with one digest. Under \-\-personal\-data a detected personal\-data
+value inside path, path_hex or the header's evidence home is masked as on
+every other surface, a whole path component that percent\-decodes to such a
+value included, and the entry keeps its size, time and digest, so you can
+match the file by digest. The manifest is created with owner\-only permissions
+on macOS and Linux (on Windows it takes the permissions of its directory) in
+the directory Skarn opened before reading any evidence, and is published with
+a link that never replaces an existing name; a failed write can leave a
+private temporary file with a hex name beside it. Skarn refuses the run with
+exit 1 before reading any evidence when a file, a directory or a link already
+stands at the path, the directory does not exist, the path or its directory
+lies under the evidence home, or the path names another output of the run
+(letter case ignored); it exits 6 when it cannot check the path. A run that
+ends on a usage error or a scan failure writes no manifest. A manifest that
+cannot be completed or written, a name that appears at the path during the
+run, a file that is replaced at the path while Skarn publishes it, or a
+directory that moved under the evidence home exits 6 with one stderr line, and
+no report follows on check. Right after publishing, Skarn checks every output
+the run writes later, such as the \-\-audit\-log record or the
+\-\-baseline\-create file: one that resolves to the manifest itself is refused
+with exit 6, nothing is written there and the manifest stays. After a
+successful write, stderr gives one line for each of moving, unreadable,
+unresolved (files opened under the evidence home whose path could not be
+placed there, not listed) and final_unchecked that is not zero; on check and
+vet \-\-fail\-on\-scan\-error turns any of them into exit 6. On assess any of
+them makes the terminal summary and the Markdown and HTML reports say coverage
+was incomplete and name the manifest numbers. When export or stats cannot
+write its \-o file, it exits 1 and writes no manifest. Two assumptions bound
+what the manifest proves: no other user can write its directory during the
+run, and nothing renames or relinks the evidence home's directories, any
+output, or any output's directory while the run is writing. Skarn catches a
+breach where it is cheap to see: a directory renamed around an open, the
+manifest's directory moved before the create or before the link, a file
+swapped in after the link, and a later output that names the manifest. It does
+not catch a later output whose directory is redirected onto the manifest's
+directory after that check, because the writer resolves the name again.
+Requires a Pro license.
 .SH FILES
 .TP
 \fB~/.claude/settings.json, ~/.claude/settings.local.json, ./.claude/settings.json, ./.claude/settings.local.json\fR
@@ -271,24 +460,27 @@ Claude Code records.
 .TP
 \fB~/.claude.json, ~/.mcp.json, ./.mcp.json\fR
 Claude Code MCP server definitions and the legacy per\-project allowedTools
-lists in ~/.claude.json. Read, never written. Vet reads the project\-local
-file at the working directory, the git top and, in a linked worktree, the main
-checkout. Assess reads the project\-local file in the working directory's
-project and in every project Claude Code records. The Copilot CLI also loads a
-project .mcp.json, so vet reads its bare entries as Copilot CLI servers under
-the Copilot CLI's own source row: each top\-level key other than mcpServers
-whose value is an object, and mcpServers itself when that object holds a
-command, url, httpUrl, serverUrl or endpoint string directly; the servers
-inside mcpServers stay Claude Code's. ~/.mcp.json has no Copilot CLI row of
-its own, but when the home directory is itself a visited project, vet reads
-the .mcp.json there as that project's file under both rows, as the Copilot CLI
-loads a .mcp.json from the working directory. A container server's locator
-starts mcpServers.<name> and a bare server's starts <name>, so the two can
-coincide (a container server a and a bare server named mcpServers.a), and a
-finding does not say which reading produced it. \-\-all\-projects reads the
-projects keys in ~/.claude.json and also in $CLAUDE_CONFIG_DIR/.claude.json
-and each $SKARN_CLAUDE_DIRS entry's .claude.json; Skarn does not vet those
-declared directories' other content.
+lists in ~/.claude.json, or in the .claude.json of a config directory named by
+CLAUDE_CONFIG_DIR or SKARN_CLAUDE_DIRS. Read, never written. Vet reads the
+project\-local file at the working directory, the git top and, in a linked
+worktree, the main checkout. Assess reads the project\-local file in the
+working directory's project and in every project Claude Code records. The
+Copilot CLI also loads a project .mcp.json, so vet reads its bare entries as
+Copilot CLI servers under the Copilot CLI's own source row: each top\-level
+key other than mcpServers whose value is an object, and mcpServers itself when
+that object holds a command, url, httpUrl, serverUrl or endpoint string
+directly; the servers inside mcpServers stay Claude Code's. ~/.mcp.json has no
+Copilot CLI row of its own, but when the home directory is itself a visited
+project, vet reads the .mcp.json there as that project's file under both rows,
+as the Copilot CLI loads a .mcp.json from the working directory. A container
+server's locator starts mcpServers.<name> and a bare server's starts <name>,
+so the two can coincide (a container server a and a bare server named
+mcpServers.a), and a finding does not say which reading produced it.
+\-\-all\-projects reads the projects keys in ~/.claude.json and also in
+$CLAUDE_CONFIG_DIR/.claude.json and each $SKARN_CLAUDE_DIRS entry's
+\&.claude.json. When CLAUDE_CONFIG_DIR is set, vet reads only the projects keys
+of ~/.claude.json and vets the rest of $CLAUDE_CONFIG_DIR/.claude.json in its
+place.
 .TP
 \fB~/.claude/plugins/, ~/.claude/skills/\fR
 Installed Claude Code plugins and skills. Vet reads each plugin.json and
@@ -852,12 +1044,12 @@ Support/Code/User on macOS, and $XDG_CONFIG_HOME/Code/User on Linux (falling
 back to ~/.config/Code/User). A directory that is relative, spelled as a
 network or device path, or holds a control character is one coverage gap, and
 nothing under it is read; the CLI verbs admit a plain UNC directory and follow
-no link below it, while the MCP vet_configs tool refuses it. Under
-\-\-evidence\-home the directory is the copied home's own, located by the
-layout of the operating system Skarn runs on, and VSCODE_APPDATA is ignored.
-\-\-project\-only reads none of these files. VS Code Insiders, VSCodium and
-the other forks, the \-\-user\-data\-dir switch, portable mode, remote and
-agent\-host settings are not read. Vet reads two settings and nothing else:
+no link below it, while the MCP vet_configs tool refuses it. With
+\-\-evidence\-home, Skarn locates the directory using the copied home's
+selected layout and ignores VSCODE_APPDATA. \-\-project\-only reads none of
+these files. VS Code Insiders, VSCodium and the other forks, the
+\-\-user\-data\-dir switch, portable mode, remote and agent\-host settings are
+not read. Vet reads two settings and nothing else:
 chat.tools.terminal.autoApprove and the deprecated
 chat.agent.terminal.autoApprove, which VS Code still merges over it. The four
 deprecated list settings beside them (chat.agent.terminal.allowList,
@@ -965,13 +1157,12 @@ Support/Code/User on macOS, and $XDG_CONFIG_HOME/Code/User on Linux (falling
 back to ~/.config/Code/User). A directory that is relative, spelled as a
 network or device path, or holds a control character is one coverage gap, and
 nothing under it is read; the CLI verbs admit a plain UNC directory and follow
-no link below it, while the MCP vet_configs tool refuses it. Under
-\-\-evidence\-home the directory is the copied home's own, located by the
-layout of the operating system Skarn runs on, and VSCODE_APPDATA is ignored.
-On Windows, when VSCODE_APPDATA, APPDATA and USERPROFILE are all unset or
-empty, vet reads neither legacy copy and reports no gap. \-\-project\-only
-reads neither legacy copy. VS Code Insiders, VSCodium, Windsurf and the other
-forks are not read.
+no link below it, while the MCP vet_configs tool refuses it. With
+\-\-evidence\-home, Skarn locates the directory using the copied home's
+selected layout and ignores VSCODE_APPDATA. On Windows, when VSCODE_APPDATA,
+APPDATA and USERPROFILE are all unset or empty, vet reads neither legacy copy
+and reports no gap. \-\-project\-only reads neither legacy copy. VS Code
+Insiders, VSCodium, Windsurf and the other forks are not read.
 .TP
 \fB~/Library/Application Support/Cursor/User/globalStorage/saoudrizwan.claude\-dev/settings/cline_mcp_settings.json (macOS), ~/.config/Cursor/User/globalStorage/saoudrizwan.claude\-dev/settings/cline_mcp_settings.json (Linux), %APPDATA%\eCursor\eUser\eglobalStorage\esaoudrizwan.claude\-dev\esettings\ecline_mcp_settings.json (Windows)\fR
 The copy of Cline's MCP server definitions that the Cline extension wrote in
@@ -1002,11 +1193,11 @@ inherited from VS Code's source and has not been measured on a Cursor install.
 A directory that is relative, spelled as a network or device path, or holds a
 control character is one coverage gap, and nothing under it is read; the CLI
 verbs admit a plain UNC directory and follow no link below it, while the MCP
-vet_configs tool refuses it. Under \-\-evidence\-home the directory is the
-copied home's own, located by the layout of the operating system Skarn runs
-on, and VSCODE_APPDATA is ignored. On Windows, when VSCODE_APPDATA, APPDATA
-and USERPROFILE are all unset or empty, vet reads neither legacy copy and
-reports no gap. \-\-project\-only reads neither legacy copy.
+vet_configs tool refuses it. With \-\-evidence\-home, Skarn locates the
+directory using the copied home's selected layout and ignores VSCODE_APPDATA.
+On Windows, when VSCODE_APPDATA, APPDATA and USERPROFILE are all unset or
+empty, vet reads neither legacy copy and reports no gap. \-\-project\-only
+reads neither legacy copy.
 .TP
 \fB~/.cursor/cli\-config.json\fR
 Cursor CLI permissions. Vet reads only permissions.allow, as grants, and
@@ -1241,6 +1432,16 @@ entry that carries a credential reaches every clone; the pre\-commit hook, and
 the GitHub Action when its vet input is true, read them through
 \-\-project\-only. Assess reads them in the working directory's project and in
 every project Claude Code records.
+.TP
+\fB$CLAUDE_CONFIG_DIR/settings.json, $CLAUDE_CONFIG_DIR/settings.local.json, $CLAUDE_CONFIG_DIR/.claude.json\fR
+The Claude Code user settings, local settings and state file of a config
+directory. Read, never written. Vet, assess, inventory and the MCP vet_configs
+tool read them in the directory CLAUDE_CONFIG_DIR names, in place of
+~/.claude/settings.json, ~/.claude/settings.local.json and ~/.claude.json, and
+in each SKARN_CLAUDE_DIRS entry as well. The sandbox pattern is read from that
+directory's settings.json, where vet judges the preset, ~/ entries and
+absolute entries only, leaving a relative entry unjudged and that directory's
+own .credentials.json uncounted.
 .SH "SEE ALSO"
 skarn(1)
 .SH COPYRIGHT

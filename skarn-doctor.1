@@ -1,4 +1,4 @@
-.TH "SKARN-DOCTOR" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
+.TH "SKARN-DOCTOR" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
 .SH NAME
 skarn\-doctor \- Check whether skarn is actually protecting this machine
 .SH SYNOPSIS
@@ -111,79 +111,86 @@ teammate's machine. An arm that does not run skarn is not read. The license
 check WARNs when there is no license at all (check does not run, exit 7; the
 guard still works, as do assess and the recall commands without
 \-\-evidence\-home, which requires Pro) and FAILs only when a license is
-present but broken. The eula check PASSes when an EULA acceptance is recorded,
-showing the accepted version, timestamp, and method, and WARNs when none is,
-with fix `skarn eula accept`; doctor itself never asks, so a diagnostic is
-never blocked by the acceptance gate. The guard\-scope check WARNs when a hook
-wired with \-\-guard\-mode enforce runs on an unlicensed binary or on the free
-tier, where the guard silently runs audit: it records the would\-be verdict
-and blocks nothing. The guard\-conformance check appears only when a managed
-layer declares a skarn hook, and answers whether this machine runs what the
-org declared. It WARNs when the managed layer declares enforce on an
-unlicensed binary or on the free tier (the fleet is observing, not blocking),
-when the declared command does not resolve to an executable or names a UNC
-path doctor does not probe (the managed config alone deploys nothing, so the
-binary must ride the same MDM payload), when a declared event is not gated, or
-when a hook disagrees with the declared mode. Every branch is a WARN, never a
-FAIL, because a policy divergence is a fleet fact rather than a broken
-install, and every branch but the free\-tier one carries an exact fix. The
-grokbot check appears only where Grok Bot is installed, xAI's always\-on
-desktop agents app and a different product from the Grok Build CLI. It is a
-warning that carries no fix, because no skarn command changes what it reports:
-skarn states the posture and leaves what to do about it to you. When the
-daemon\-connection state is present the warning names the always\-on
-local\-exec daemon that lets a cloud agent execute here, and its egress tunnel
-when that is on; when only the app root is found it reports plain presence and
-claims no channel. Detection is stat\-only over ~/.grokbot/ and the macOS app
-root. The one file skarn opens there is ~/.grokbot/settings.json, for its two
-posture flags, and it is read only once skarn has proved that path is that
-file and nothing else \- not a link, not a hard link to a credential file, not
-a pipe \- so no daemon or OAuth credential value can reach the report. On
-Windows doctor reads the arm that machine runs: a $env:SKARN_GUARD_LOG
-assignment that opens a PowerShell arm, or opens its leading if block, is the
-hook's log, a double\-quoted $env:USERPROFILE path in it resolves against
-USERPROFILE, and guard_log_<agent> checks that file; a hook with no such
-assignment and no \-\-log flag reports logging disabled. A hook with no
-Windows arm is read under the same rules, where a POSIX VAR=x cmd prefix does
-not parse, so doctor reports no hook wired for it. config_drift_<agent> takes
-the executable and the log of each arm from that arm and compares everything
-else, on every OS, so a flag, a wrapper or a missing event on either arm still
-warns, and so does a log the guard would refuse. On Windows an entry an
-earlier setup wrote with a backslash path on its POSIX arm warns until setup
-\-\-update replaces it. A POSIX\-only entry that an earlier re\-run left
-behind reads as foreign, and doctor does not name it. The claude_config_dirs
-check appears once claude is inspected, and claude is inspected whenever such
-a directory exists. It lists every Claude Code config directory skarn setup
-\-\-config\-dir all would take: for each one, the guard hooks in its
-settings.json and those in its cached organization managed settings. A
-directory without a cached document is covered by the system managed settings
-when they wire the guard; a cached document displaces them for that directory.
-It WARNs when one directory runs both its local hooks and managed hooks,
-because those events reach the guard twice. When the managed hooks cover every
-local event the fix is skarn setup \-\-agent claude \-\-config\-dir <dir>
-\-\-remove; when the local hooks cover more, removing them would drop that
-coverage, so the fix is to add the missing events to the managed settings
-first. Local hooks under allowManagedHooksOnly do not run and do not count,
-including a lockdown from the system managed settings that a cached document
-set to merge leaves in force. It WARNs when a directory runs no guard hook:
-the fix is skarn setup \-\-agent claude \-\-config\-dir <dir>, or adding the
-hooks to the organization's managed settings when allowManagedHooksOnly
-silences local hooks there. It also WARNs, naming the file and a command to
-inspect it, when a file in a directory cannot be parsed or sits on a network
-path, which doctor never opens; when the system managed settings a directory
-relies on cannot be fully read; and when the home directory cannot be listed.
-Check ids (binary, license, eula, agent_config_<agent>, guard_command_<agent>,
-guard_scope_<agent>, config_drift_<agent>, guard_log_<agent>,
-self_test_<agent>, guard_conformance_<agent>, claude_config_dirs, grokbot,
-session_stores, cache_dir, rule_age) are a stable, greppable contract for
-fleet scripts. A failure exits 1; a warning never does; \-\-json is a data
-mode that always exits 0 once a report is rendered, with two refusals that
-precede any check: an unknown option exits 1, and a home directory that cannot
-be resolved exits 6. Doctor is hermetic: it opens no network connection of its
-own, shells out to nothing, and enumerates the session stores without reading
-a session's content. The session_stores check notes how many Copilot in Code
-session folders hold no transcript and are listed by no session index, so no
-session is listed for them; that note leaves its status unchanged. Set
+present but broken. It also WARNs once 30 or fewer whole days remain on a Pro,
+Team or Enterprise license, with skarn license renew as the fix; near the end
+of the paid term a renewal can return the same expiry, and the warning then
+stays until the term itself is renewed. A Pro, Team or Enterprise license past
+its grace period with no version\-date fallback that covers this release FAILs
+naming its tier, with skarn license renew as the fix; every other broken
+license keeps skarn license <file>. The eula check PASSes when an EULA
+acceptance is recorded, showing the accepted version, timestamp, and method,
+and WARNs when none is, with fix `skarn eula accept`; doctor itself never
+asks, so a diagnostic is never blocked by the acceptance gate. The
+guard\-scope check WARNs when a hook wired with \-\-guard\-mode enforce runs
+on an unlicensed binary or on the free tier, where the guard silently runs
+audit: it records the would\-be verdict and blocks nothing. The
+guard\-conformance check appears only when a managed layer declares a skarn
+hook, and answers whether this machine runs what the org declared. It WARNs
+when the managed layer declares enforce on an unlicensed binary or on the free
+tier (the fleet is observing, not blocking), when the declared command does
+not resolve to an executable or names a UNC path doctor does not probe (the
+managed config alone deploys nothing, so the binary must ride the same MDM
+payload), when a declared event is not gated, or when a hook disagrees with
+the declared mode. Every branch is a WARN, never a FAIL, because a policy
+divergence is a fleet fact rather than a broken install, and every branch but
+the free\-tier one carries an exact fix. The grokbot check appears only where
+Grok Bot is installed, xAI's always\-on desktop agents app and a different
+product from the Grok Build CLI. It is a warning that carries no fix, because
+no skarn command changes what it reports: skarn states the posture and leaves
+what to do about it to you. When the daemon\-connection state is present the
+warning names the always\-on local\-exec daemon that lets a cloud agent
+execute here, and its egress tunnel when that is on; when only the app root is
+found it reports plain presence and claims no channel. Detection is stat\-only
+over ~/.grokbot/ and the macOS app root. The one file skarn opens there is
+~/.grokbot/settings.json, for its two posture flags, and it is read only once
+skarn has proved that path is that file and nothing else \- not a link, not a
+hard link to a credential file, not a pipe \- so no daemon or OAuth credential
+value can reach the report. On Windows doctor reads the arm that machine runs:
+a $env:SKARN_GUARD_LOG assignment that opens a PowerShell arm, or opens its
+leading if block, is the hook's log, a double\-quoted $env:USERPROFILE path in
+it resolves against USERPROFILE, and guard_log_<agent> checks that file; a
+hook with no such assignment and no \-\-log flag reports logging disabled. A
+hook with no Windows arm is read under the same rules, where a POSIX VAR=x cmd
+prefix does not parse, so doctor reports no hook wired for it.
+config_drift_<agent> takes the executable and the log of each arm from that
+arm and compares everything else, on every OS, so a flag, a wrapper or a
+missing event on either arm still warns, and so does a log the guard would
+refuse. On Windows an entry an earlier setup wrote with a backslash path on
+its POSIX arm warns until setup \-\-update replaces it. A POSIX\-only entry
+that an earlier re\-run left behind reads as foreign, and doctor does not name
+it. The claude_config_dirs check appears once claude is inspected, and claude
+is inspected whenever such a directory exists. It lists every Claude Code
+config directory skarn setup \-\-config\-dir all would take: for each one, the
+guard hooks in its settings.json and those in its cached organization managed
+settings. A directory without a cached document is covered by the system
+managed settings when they wire the guard; a cached document displaces them
+for that directory. It WARNs when one directory runs both its local hooks and
+managed hooks, because those events reach the guard twice. When the managed
+hooks cover every local event the fix is skarn setup \-\-agent claude
+\-\-config\-dir <dir> \-\-remove; when the local hooks cover more, removing
+them would drop that coverage, so the fix is to add the missing events to the
+managed settings first. Local hooks under allowManagedHooksOnly do not run and
+do not count, including a lockdown from the system managed settings that a
+cached document set to merge leaves in force. It WARNs when a directory runs
+no guard hook: the fix is skarn setup \-\-agent claude \-\-config\-dir <dir>,
+or adding the hooks to the organization's managed settings when
+allowManagedHooksOnly silences local hooks there. It also WARNs, naming the
+file and a command to inspect it, when a file in a directory cannot be parsed
+or sits on a network path, which doctor never opens; when the system managed
+settings a directory relies on cannot be fully read; and when the home
+directory cannot be listed. Check ids (binary, license, eula,
+agent_config_<agent>, guard_command_<agent>, guard_scope_<agent>,
+config_drift_<agent>, guard_log_<agent>, self_test_<agent>,
+guard_conformance_<agent>, claude_config_dirs, grokbot, session_stores,
+cache_dir, rule_age) are a stable, greppable contract for fleet scripts. A
+failure exits 1; a warning never does; \-\-json is a data mode that always
+exits 0 once a report is rendered, with two refusals that precede any check:
+an unknown option exits 1, and a home directory that cannot be resolved exits
+6. Doctor is hermetic: it opens no network connection of its own, shells out
+to nothing, and enumerates the session stores without reading a session's
+content. The session_stores check notes how many Copilot in Code session
+folders hold no transcript and are listed by no session index, so no session
+is listed for them; that note leaves its status unchanged. Set
 SKARN_MANAGED_ROOT to validate a staged managed payload before pushing it; the
 active root is echoed in the report header and in \-\-json, so a staged report
 can never pass as a live one. A hook config layer that repeats a JSON key is

@@ -1,5 +1,5 @@
 '\" t
-.TH "SKARN-GUARD" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
+.TH "SKARN-GUARD" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
 .SH NAME
 skarn\-guard \- Pre\-execution hook: read an event on stdin, emit a verdict
 .SH SYNOPSIS
@@ -51,15 +51,19 @@ with the value fingerprint under each such deny, and `skarn guard accept
 <fingerprint>` records the value as a false positive, so every rule that fires
 on that value stops flagging it on any call, check included. A PII finding
 gets no value fingerprint, so its accept line carries the rule fingerprint and
-covers that rule only. A secret\-less deny \- a structural egress detector, a
-typosquat, a chain \- carries no fingerprint and no accept line. Only the
-highest\-severity finding of a call carries the fingerprint, so a call hiding
-several distinct secrets peels one accept at a time. In the log record, the
-tool name is screened first, as \-\-log describes, and a value found in the
-call is then masked wherever the record's working directory, session id or a
-kept tool name copies it. The command\-line password detector, which reports a
-password passed to a database, directory, file\-share or registry client in a
-shell tool call, and the structural egress detectors are built into the engine
+covers that rule only. That rule fingerprint is the keyed PII fingerprint
+check prints; the guard reads the PII fingerprint key only on a call with a
+PII finding, and when it cannot read or create the key, the record carries no
+fingerprint for that finding and the baseline suppresses no PII finding on
+that call. A secret\-less deny \- a structural egress detector, a typosquat, a
+chain \- carries no fingerprint and no accept line. Only the highest\-severity
+finding of a call carries the fingerprint, so a call hiding several distinct
+secrets peels one accept at a time. In the log record, the tool name is
+screened first, as \-\-log describes, and a value found in the call is then
+masked wherever the record's working directory, session id or a kept tool name
+copies it. The command\-line password detector, which reports a password
+passed to a database, directory, file\-share or registry client in a shell
+tool call, and the structural egress detectors are built into the engine
 rather than the rule pack. The egress detectors tier themselves. An egress
 whose whole payload is visible in the command itself is held at the ask tier:
 a bare request, a literal body, or query parameters, with no file sent, no

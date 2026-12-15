@@ -1,4 +1,4 @@
-.TH "SKARN-MCP" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
+.TH "SKARN-MCP" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
 .SH NAME
 skarn\-mcp \- Local stdio MCP server: read\-only, redacted scan and config
 tools
@@ -44,7 +44,10 @@ JSON array is answered with one \-32600 error. Four read\-only tools are
 exposed by default, and \-\-enable\-recall adds search_sessions and
 get_session, which return transcript text and are described under that option.
 scan_sessions returns the same redacted scan report that `skarn assess
-\-\-json` prints, minus the saved_approvals key, minus the per\-incident
+\-\-json` prints, except that the server never creates the PII fingerprint
+key: with no usable key, scan_sessions fingerprints PII findings under a key
+it holds for that one server run, so they match no baseline entry. Otherwise
+it is that report, minus the saved_approvals key, minus the per\-incident
 context snippet, minus the reach object and minus every transcript\-authored
 label, which means the project labels on both the incidents and the attack
 chains and the tool name on an incident; it takes severity, hours, project and
@@ -91,17 +94,17 @@ it spawns the server. The tool takes neither \-\-all\-projects nor
 \-\-project\-only; use the CLI for either scope. The vet_configs tool refuses
 every network root, including plain UNC shares. For a network\-spelled HOME it
 reports one NetworkPathRefused gap and reads nothing under that home. Neither
-skarn mcp nor skarn serve accepts \-\-evidence\-home. list_sessions,
-session_stats, search_sessions and get_session carry tools_dropped,
-stores_unreadable and sessions_truncated after compliance_withheld, and
-list_sessions, session_stats and search_sessions also carry
-session_folders_without_transcript, limited to the hours window; get_session
-carries it as 0, because a lookup of one session counts no folders.
-list_sessions and session_stats count the sources the cli argument selects,
-with sessions_truncated limited to the hours window, and never narrow by
-project or user; search_sessions counts every assistant over its hours window,
-or over all history when project is given without hours; get_session counts
-every assistant over all history and reports sessions_truncated for the
+skarn mcp nor skarn serve accepts \-\-evidence\-home or \-\-evidence\-os.
+list_sessions, session_stats, search_sessions and get_session carry
+tools_dropped, stores_unreadable and sessions_truncated after
+compliance_withheld, and list_sessions, session_stats and search_sessions also
+carry session_folders_without_transcript, limited to the hours window;
+get_session carries it as 0, because a lookup of one session counts no
+folders. list_sessions and session_stats count the sources the cli argument
+selects, with sessions_truncated limited to the hours window, and never narrow
+by project or user; search_sessions counts every assistant over its hours
+window, or over all history when project is given without hours; get_session
+counts every assistant over all history and reports sessions_truncated for the
 returned session only. A get_session call for a session id that is not found
 returns an error whose text is the not\-found message followed by one line for
 each non\-zero tools_dropped or stores_unreadable count. scan_sessions keeps

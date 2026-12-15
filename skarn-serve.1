@@ -1,4 +1,4 @@
-.TH "SKARN-SERVE" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
+.TH "SKARN-SERVE" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
 .SH NAME
 skarn\-serve \- Local web UI on 127.0.0.1, with every detected secret masked
 .SH SYNOPSIS
@@ -33,12 +33,17 @@ check and requires one the same way: without it the endpoint answers 403 and
 the Security tab shows how to register free. Opening a finding in the Security
 view shows a detail drawer with the severity, the reach (sessions, assistants,
 projects, execution, chains and suppressed occurrences, never a project name),
+the explanation of the finding's class under What this means when it has one,
 the taxonomy crosswalk, the attack\-chain context and the redacted code
 context, and from there you can accept the finding into your baseline as a
 false positive. That is the same write path as skarn baseline accept, and it
-records only the finding's fingerprint, never its secret. The license is
-resolved once at startup, so installing one while the server is running needs
-a restart. The four index routes (/api/recent, /api/meta, /api/stats and
+records only the finding's fingerprint, never its secret. A click on a
+finding's description opens the same drawer. When the scan has an active
+finding, the Security view ends with a glossary of the terms it uses. While a
+project or assistant filter is active, a label above the findings list and the
+attack chains names it, with a Clear filter button. The license is resolved
+once at startup, so installing one while the server is running needs a
+restart. The four index routes (/api/recent, /api/meta, /api/stats and
 /api/stats/by\-date) carry tools_dropped, stores_unreadable,
 sessions_truncated and session_folders_without_transcript after
 compliance_withheld. The counts come from the walk that built the cached index

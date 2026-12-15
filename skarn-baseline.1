@@ -1,4 +1,4 @@
-.TH "SKARN-BASELINE" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
+.TH "SKARN-BASELINE" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
 .SH NAME
 skarn\-baseline \- Triage into a baseline (audit); accept a false positive
 (accept)
@@ -30,27 +30,31 @@ honors none of its value\-wide accepts. accept, audit and \-\-baseline\-merge
 refuse such a baseline, and one holding two different hashes for one
 fingerprint, and write nothing. A finding that carries a secret is
 fingerprinted by that secret, so its acceptance follows the secret across
-sessions and machines. A finding with no secret, such as a behavioral
-prompt\-poisoning finding, is fingerprinted by the session it fired in, so
-accepting it silences that rule in that session only and the same rule in any
-other session keeps firing. To accept a finding the guard flagged, use `skarn
-guard accept <fingerprint>`: it takes the value fingerprint from the guard's
-audit record, which covers every rule that fires on that value, and defaults
-to the personal baseline the guard reads. An audit's decisions are merged into
-the file as it stands when the audit ends, under the baseline lock, and never
-downgrade a true positive recorded meanwhile; an audit whose every decision
-was overtaken that way leaves the file untouched and counts those decisions as
-skipped. When the lock cannot be taken (a directory, a link, or an unopenable
-file at <file>.lock), audit refuses before it shows the first finding, so no
-decision is typed and then lost. Every baseline write lands through one atomic
-save that is readable by its owner only on macOS and Linux, and a write whose
-sibling .lock file cannot be opened or created is refused with nothing
-written. When a detection rule stopped at its regex work limit during the
-audit scan, audit says so: with nothing to triage it reports the scan as
-incomplete instead of saying there is nothing to triage, and with findings it
-says they are a floor. baseline audit prints the lines for links on a session
-store path that Skarn did not follow on stderr before the first finding, so
-they are seen before any triage.
+sessions and machines. A finding of a rule tagged pii, or of any rule whose
+value a rule tagged pii reported in the same session, is fingerprinted with
+HMAC\-SHA256 under the PII fingerprint key instead, so its acceptance follows
+the value across sessions on one machine, and across machines only when they
+share one key through SKARN_PII_KEY_FILE. A finding with no secret, such as a
+behavioral prompt\-poisoning finding, is fingerprinted by the session it fired
+in, so accepting it silences that rule in that session only and the same rule
+in any other session keeps firing. To accept a finding the guard flagged, use
+`skarn guard accept <fingerprint>`: it takes the value fingerprint from the
+guard's audit record, which covers every rule that fires on that value, and
+defaults to the personal baseline the guard reads. An audit's decisions are
+merged into the file as it stands when the audit ends, under the baseline
+lock, and never downgrade a true positive recorded meanwhile; an audit whose
+every decision was overtaken that way leaves the file untouched and counts
+those decisions as skipped. When the lock cannot be taken (a directory, a
+link, or an unopenable file at <file>.lock), audit refuses before it shows the
+first finding, so no decision is typed and then lost. Every baseline write
+lands through one atomic save that is readable by its owner only on macOS and
+Linux, and a write whose sibling .lock file cannot be opened or created is
+refused with nothing written. When a detection rule stopped at its regex work
+limit during the audit scan, audit says so: with nothing to triage it reports
+the scan as incomplete instead of saying there is nothing to triage, and with
+findings it says they are a floor. baseline audit prints the lines for links
+on a session store path that Skarn did not follow on stderr before the first
+finding, so they are seen before any triage.
 .SH OPTIONS
 .TP
 \fB\-\-reason\fR \fItext\fR

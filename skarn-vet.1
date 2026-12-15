@@ -1,4 +1,4 @@
-.TH "SKARN-VET" "1" "2026-06-23" "skarn 0.39.0" "Skarn Manual"
+.TH "SKARN-VET" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
 .SH NAME
 skarn\-vet \- Vet the local AI config, read\-only and offline. Free, no
 license
@@ -26,151 +26,176 @@ report the risky patterns it finds: hooks that exfiltrate local content or
 fetch\-and\-execute remote code, hooks that post the session event envelope to
 a remote http endpoint, hooks that rewrite an assistant's own config, MCP
 endpoints on remote hosts, MCP launchers with no pinned version or digest,
-permission grants that approve a whole class of actions, grants that let the
-assistant ask to widen its own authority, and extensions installed from a
-remote source or carrying no integrity marker. Two more patterns come from
-permission metadata and declared posture flags alone: plaintext credential
-stores whose file modes grant group or other read, and an assistant configured
-with an always\-on local\-exec and egress channel. Vet reports declared
-configuration, not the effective merge across layers, so a grant a higher
-layer denies, or a permission mode an administrator lock disables, is still
-surfaced: the declaration exists and is one edit away from active. Without
-\-\-evidence\-home, vet reads project configuration at the working directory,
-at the top of its git repository and, in a linked worktree, at the main
-checkout, so a host that also loads configuration from other directories is
-covered at those three and no further. At each of them vet reads Claude Code's
-project files and the project\-level Cursor (.cursor/mcp.json,
-\&.cursor/hooks.json, and the Cursor CLI's .cursor/cli.json), Gemini CLI
-(.gemini/settings.json), Codex (.codex/config.toml, .codex/hooks.json, and the
-\&.codex/rules/ directory, which Codex CLI loads only in a trusted project) and
-Copilot CLI (.github/mcp.json, and the bare entries of .mcp.json) files and VS
-Code's .vscode/settings.json, whether or not the host trusts the folder, and
-reports each apart from the home file of the same name. Vet reads only the
-\&.vscode/settings.json directly at each of those directories, and under
-\-\-all\-projects at each recorded project directory and its own git top and
-main checkout, never one in a folder below them, so a subfolder's file is read
-only when vet starts there or Claude Code recorded it as a project.
-\-\-all\-projects adds the projects Claude Code records in ~/.claude.json and
-in the .claude.json of each config directory named by CLAUDE_CONFIG_DIR or
-SKARN_CLAUDE_DIRS; those declared directories contribute only their projects
-keys, and Skarn does not vet their other content. \-\-project\-only reads the
-project files alone. Vet deduplicates project file visits across roots and
-keeps the first visit's path; separate hard links still count as separate
-files outside Cline's file\-identity checks. A hook entry's command, bash and
-powershell fields are each vetted, and the hook rules also match the
-PowerShell forms of a download, an upload, an execution and a write, in any
-letter case; a command passed through \-EncodedCommand or an abbreviation of
-it is flagged as dangerous and is not decoded. Vet is read\-only: it opens
-each config file it reads for reading and never writes one. For local roots it
-is also offline and makes no network call. When vet accepts a network path as
-a root, the second line of its text report ends at read\-only. A config file
-that does not exist is skipped; a config file that exists but cannot be read
-is a coverage gap that fails closed under a \-\-fail\-on flag. Each
-per\-assistant configuration file listed below whose contents vet reads is
-opened once by each row that reads it, and its permission metadata is read off
-that same handle. The stat\-only stores are the exception, because their
-contents are never wanted: Grok Bot's sand\-secrets.json, the Copilot CLI's
-data.db and each Copilot in Code profile's data.db, whose file mode alone
-decides a finding, and Grok Bot's local\-exec\-daemon\-connection.json, whose
-presence alone does, are measured by a stat that does not follow a symlink and
-are never opened, so a symlinked store is reported as a coverage gap named
-SymlinkNotFollowed rather than measured through its target. Cline's
-secrets.json and settings/providers.json are also stat\-only: vet reads only
-their modes. In a live local home, vet follows local links after inspecting
-each path component, and refuses network targets. In a live local home, vet
-follows links to other fixed\-path config files, so a dotfiles\-managed
-configuration keeps its coverage; vet also follows local links inside Cline
-hook directories after inspecting each component and refuses network targets.
-In Gemini CLI's user policies/ directory and each Codex CLI rules/ directory,
-vet lists up to 4096 directory entries, reads up to 64 .toml or .rules files
-in byte order by name within a total of 4 MiB per directory, and reports a
-linked .toml or .rules entry as a coverage gap. In other walked hook, agent or
-workspace\-roots directories, vet does not follow file symlinks and reports a
-coverage gap. A path that is not a regular file is named as a coverage gap
-rather than read. The config\-file count the report prints, and the
-configFilesRead field in the json and sarif output, count every such file vet
-examined, including those stores. A file that several config rows open at the
-same path, such as a project .mcp.json that the Claude Code and Copilot CLI
-rows both read, counts once; one file that two different rows open under two
-different paths through a link, such as a Grok config linked to a Codex
-config, counts once per path. The other hook directories and the extension
-manifests vet walks keep their own older read path. A JSON config that repeats
-a key is read both ways, as the reader that keeps the first value sees it and
-as the one that keeps the last does, every finding either reading carries is
-reported, and the repetition itself is reported as vet\-config\-duplicate\-key
-at medium, never as a coverage gap, so \-\-fail\-on\-severity medium now exits
-1 on such a file where it used to exit 6. Vet also reads the env block and the
-headers block (Codex's http_headers table) of every MCP server definition in
-the files above, whatever the server's transport, and reports
-vet\-mcp\-plaintext\-credential when a value carries a credential as a
-literal: high when a detection rule from the embedded pack matches inside the
-value, naming that rule, and medium when no rule matches but the key is
-secret\-named and the whole value is a secret\-shaped literal. A value that is
-entirely a reference to an environment variable, a secret manager or a file
-path, spaces included, is not reported unless it embeds a credential the
-detection rules recognize. A dotted TOML env key, a TOML value that continues
-on a later line, any other mcp_servers line the TOML reader cannot read whole
-(an unbalanced bracket, a root\-level or bare\-section mcp_servers assignment,
-a table nested under env) and a Grok Build CLI env sub\-table stay coverage
-gaps, and the stat\-only stores are still never opened. Only a redacted
-preview of the matched value is printed. Every matched value is scrubbed from
-every field of every finding in the report and from every coverage\-gap path
-and reason, in each spelling vet derives for it: case, percent\-encoding,
-control masking, and the escaped spelling that a Codex CLI rules file or a
-Gemini CLI policy file uses for that value inside a string vet checks for
-credentials, found by one search over those strings that ignores ASCII case,
-as the scrub itself does. Overlapping matches are masked as one span, and a
-field the scrub cannot finish within its fixed work bound is masked whole. A
-value written in more than sixteen distinct escaped spellings across the rules
-and policy files read, or a search for escaped spellings that passes its fixed
-work or memory bound, masks every text field of the report whole, such as a
-title, a detail and a locator, shows every path as [path withheld] and makes
-the file being searched one coverage gap that vet names as not fully scanned;
-the rule ids, severities, counts and the gap's fixed reason stay readable. Vet
-derives no escaped spelling for a value's percent\-decoded form, for a Gemini
-pattern between its TOML and its regular\-expression unescaping, or for a
-value inside a Codex justification or a match or not_match example, none of
-which vet checks for credentials; skarn assess derives none for a value that
-only its session scan found, and skarn inventory derives them separately for
-its home and project passes, so a project file's escaped spelling of a value
-found only in a home file is not matched. Every path, a finding's config path
-and a coverage path alike, is scrubbed before it is masked or shortened for
-display. If the embedded rule pack cannot be loaded, that is a coverage gap
-that the stderr notice names and the other rules still run; if the gap itself
-cannot be recorded, vet exits 6. A detection rule that stops at its regex work
-limit on an MCP server env or header value, or on a permission grant or rule,
-has not checked the whole value, so vet masks that value whole wherever it
-appears, reports no secret\-shaped finding for it, keeps any finding a rule
-did complete with its preview fully masked, as it masks the preview of the
-same value in any other finding, reports an overbroad grant with its rule text
-withheld, and lists the file once as a coverage gap that it names as not fully
-scanned rather than unreadable; that gap fails closed under a \-\-fail\-on
-flag like any other. The command\-line password detector returns at most 64
-values from one permission rule, and for a rule that reaches that limit,
-exactly 64 values included, vet keeps the rule's one finding with its preview
-fully masked, masks the rule whole, and lists its file as not fully scanned. A
-value after the first 64 is masked wherever the rule's complete text appears,
-but a copy of it that stands alone in another field is not reliably masked.
-Vet also runs the embedded rule pack over every permission grant and rule
-string it reads from any host, including Claude Code allow, ask, and deny
-entries directly under permissions and legacy allowedTools lists directly
-under an entry in the root projects object in ~/.claude.json, both as written
-and with a `Name(command)` tool wrapper and one trailing `:*` or ` *` removed,
-and reports a match as vet\-permission\-plaintext\-credential at high, naming
-the matched detection rule with a redacted preview. When the wrapper names a
-POSIX shell tool that the session scan also reads as one (Bash,
-run_shell_command, shell, exec_command and the others, but not powershell),
-vet also runs the built\-in command\-line password detector over the unwrapped
-command, with the stated limits it has in a session scan, and reports a hit
-the same way, naming the detector's rule id, such as sshpass\-password or
-mysql\-client\-password; a rule that both match is reported once, under the
-detector's id. From the Cursor CLI's ~/.cursor/cli\-config.json and a
-project's .cursor/cli.json, vet reads only permissions.allow, as grants, and
-permissions.deny, as rules, and nothing else in either file. In Gemini CLI's
-user policy files, allow, ask_user, deny, and safety checker entries can
-produce vet\-permission\-plaintext\-credential findings, and in Codex CLI's
-rules files, allow, prompt and forbidden calls can. Vet reports an
-unrestricted shell allow as vet\-permission\-overbroad at high with the detail
+permission grants that approve a whole class of actions, a Claude Code user
+setting that lets sandboxed shell commands read a credential location its
+sandbox hides by default, grants that let the assistant ask to widen its own
+authority, and extensions installed from a remote source or carrying no
+integrity marker. Two more patterns come from permission metadata and declared
+posture flags alone: plaintext credential stores whose file modes grant group
+or other read, and an assistant configured with an always\-on local\-exec and
+egress channel. Vet reports declared configuration, not the effective merge
+across layers, so a grant a higher layer denies, or a permission mode an
+administrator lock disables, is still surfaced: the declaration exists and is
+one edit away from active. The sandbox pattern is read only from Claude Code's
+user settings file (~/.claude/settings.json, or the settings.json of a config
+directory named by CLAUDE_CONFIG_DIR or SKARN_CLAUDE_DIRS), because in a
+project settings file Claude Code ignores the preset and an entry for a hidden
+location: it is sandbox.credentials.preset set to none, or a
+sandbox.filesystem.allowRead entry at or inside a hidden location. Vet
+resolves an entry that starts with ~/ from the home directory, an entry that
+starts with / as an absolute path, and any other entry from ~/.claude in the
+home settings file, resolves . and .. over the whole path, and compares the
+result with the hidden locations in the home directory,
+~/.claude/.credentials.json among them. In a config directory's settings.json,
+vet judges the preset, ~/ entries and absolute entries only: it leaves a
+relative entry unjudged and does not count that directory's own
+\&.credentials.json, also when CLAUDE_CONFIG_DIR names ~/.claude itself. Vet
+also matches an absolute entry below any home directory under /Users or /home,
+or below /root, so a home that is reached through a link is still covered.
+Under \-\-evidence\-home the copied home's original path is unknown, so an
+absolute entry is matched only that way. Vet reports it as
+vet\-permission\-overbroad at medium severity, and the finding reports the
+setting, not whether the sandbox is on. Without \-\-evidence\-home, vet reads
+project configuration at the working directory, at the top of its git
+repository and, in a linked worktree, at the main checkout, so a host that
+also loads configuration from other directories is covered at those three and
+no further. At each of them vet reads Claude Code's project files and the
+project\-level Cursor (.cursor/mcp.json, .cursor/hooks.json, and the Cursor
+CLI's .cursor/cli.json), Gemini CLI (.gemini/settings.json), Codex
+(.codex/config.toml, .codex/hooks.json, and the .codex/rules/ directory, which
+Codex CLI loads only in a trusted project) and Copilot CLI (.github/mcp.json,
+and the bare entries of .mcp.json) files and VS Code's .vscode/settings.json,
+whether or not the host trusts the folder, and reports each apart from the
+home file of the same name. Vet reads only the .vscode/settings.json directly
+at each of those directories, and under \-\-all\-projects at each recorded
+project directory and its own git top and main checkout, never one in a folder
+below them, so a subfolder's file is read only when vet starts there or Claude
+Code recorded it as a project. When CLAUDE_CONFIG_DIR is set and not empty,
+vet reads Claude Code's settings.json, settings.local.json and .claude.json in
+that directory in place of ~/.claude/settings.json,
+~/.claude/settings.local.json and ~/.claude.json, and it reads the same three
+files in each SKARN_CLAUDE_DIRS entry as well; it reads ~/.mcp.json either
+way, and it reads a file it reaches through more than one of these directories
+once. \-\-all\-projects adds the projects Claude Code records in
+~/.claude.json and in the .claude.json of each of those config directories.
+\-\-project\-only reads the project files alone. Vet deduplicates project file
+visits across roots and keeps the first visit's path; separate hard links
+still count as separate files outside Cline's file\-identity checks. A hook
+entry's command, bash and powershell fields are each vetted, and the hook
+rules also match the PowerShell forms of a download, an upload, an execution
+and a write, in any letter case; a command passed through \-EncodedCommand or
+an abbreviation of it is flagged as dangerous and is not decoded. Vet is
+read\-only: it opens each config file it reads for reading and never writes
+one. For local roots it is also offline and makes no network call. When vet
+accepts a network path as a root, the second line of its text report ends at
+read\-only. A config file that does not exist is skipped; a config file that
+exists but cannot be read is a coverage gap that fails closed under a
+\-\-fail\-on flag. Each per\-assistant configuration file listed below whose
+contents vet reads is opened once by each row that reads it, and its
+permission metadata is read off that same handle. The stat\-only stores are
+the exception, because their contents are never wanted: Grok Bot's
+sand\-secrets.json, the Copilot CLI's data.db and each Copilot in Code
+profile's data.db, whose file mode alone decides a finding, and Grok Bot's
+local\-exec\-daemon\-connection.json, whose presence alone does, are measured
+by a stat that does not follow a symlink and are never opened, so a symlinked
+store is reported as a coverage gap named SymlinkNotFollowed rather than
+measured through its target. Cline's secrets.json and settings/providers.json
+are also stat\-only: vet reads only their modes. In a live local home, vet
+follows local links after inspecting each path component, and refuses network
+targets. In a live local home, vet follows links to other fixed\-path config
+files, so a dotfiles\-managed configuration keeps its coverage; vet also
+follows local links inside Cline hook directories after inspecting each
+component and refuses network targets. In Gemini CLI's user policies/
+directory and each Codex CLI rules/ directory, vet lists up to 4096 directory
+entries, reads up to 64 .toml or .rules files in byte order by name within a
+total of 4 MiB per directory, and reports a linked .toml or .rules entry as a
+coverage gap. In other walked hook, agent or workspace\-roots directories, vet
+does not follow file symlinks and reports a coverage gap. A path that is not a
+regular file is named as a coverage gap rather than read. The config\-file
+count the report prints, and the configFilesRead field in the json and sarif
+output, count every such file vet examined, including those stores. A file
+that several config rows open at the same path, such as a project .mcp.json
+that the Claude Code and Copilot CLI rows both read, counts once; one file
+that two different rows open under two different paths through a link, such as
+a Grok config linked to a Codex config, counts once per path. The other hook
+directories and the extension manifests vet walks keep their own older read
+path. A JSON config that repeats a key is read both ways, as the reader that
+keeps the first value sees it and as the one that keeps the last does, every
+finding either reading carries is reported, and the repetition itself is
+reported as vet\-config\-duplicate\-key at medium, never as a coverage gap, so
+\-\-fail\-on\-severity medium now exits 1 on such a file where it used to exit
+6. Vet also reads the env block and the headers block (Codex's http_headers
+table) of every MCP server definition in the files above, whatever the
+server's transport, and reports vet\-mcp\-plaintext\-credential when a value
+carries a credential as a literal: high when a detection rule from the
+embedded pack matches inside the value, naming that rule, and medium when no
+rule matches but the key is secret\-named and the whole value is a
+secret\-shaped literal. A value that is entirely a reference to an environment
+variable, a secret manager or a file path, spaces included, is not reported
+unless it embeds a credential the detection rules recognize. A dotted TOML env
+key, a TOML value that continues on a later line, any other mcp_servers line
+the TOML reader cannot read whole (an unbalanced bracket, a root\-level or
+bare\-section mcp_servers assignment, a table nested under env) and a Grok
+Build CLI env sub\-table stay coverage gaps, and the stat\-only stores are
+still never opened. Only a redacted preview of the matched value is printed.
+Every matched value is scrubbed from every field of every finding in the
+report and from every coverage\-gap path and reason, in each spelling vet
+derives for it: case, percent\-encoding, control masking, and the escaped
+spelling that a Codex CLI rules file or a Gemini CLI policy file uses for that
+value inside a string vet checks for credentials, found by one search over
+those strings that ignores ASCII case, as the scrub itself does. Overlapping
+matches are masked as one span, and a field the scrub cannot finish within its
+fixed work bound is masked whole. A value written in more than sixteen
+distinct escaped spellings across the rules and policy files read, or a search
+for escaped spellings that passes its fixed work or memory bound, masks every
+text field of the report whole, such as a title, a detail and a locator, shows
+every path as [path withheld] and makes the file being searched one coverage
+gap that vet names as not fully scanned; the rule ids, severities, counts and
+the gap's fixed reason stay readable. Vet derives no escaped spelling for a
+value's percent\-decoded form, for a Gemini pattern between its TOML and its
+regular\-expression unescaping, or for a value inside a Codex justification or
+a match or not_match example, none of which vet checks for credentials; skarn
+assess derives none for a value that only its session scan found, and skarn
+inventory derives them separately for its home and project passes, so a
+project file's escaped spelling of a value found only in a home file is not
+matched. Every path, a finding's config path and a coverage path alike, is
+scrubbed before it is masked or shortened for display. If the embedded rule
+pack cannot be loaded, that is a coverage gap that the stderr notice names and
+the other rules still run; if the gap itself cannot be recorded, vet exits 6.
+A detection rule that stops at its regex work limit on an MCP server env or
+header value, or on a permission grant or rule, has not checked the whole
+value, so vet masks that value whole wherever it appears, reports no
+secret\-shaped finding for it, keeps any finding a rule did complete with its
+preview fully masked, as it masks the preview of the same value in any other
+finding, reports an overbroad grant with its rule text withheld, and lists the
+file once as a coverage gap that it names as not fully scanned rather than
+unreadable; that gap fails closed under a \-\-fail\-on flag like any other.
+The command\-line password detector returns at most 64 values from one
+permission rule, and for a rule that reaches that limit, exactly 64 values
+included, vet keeps the rule's one finding with its preview fully masked,
+masks the rule whole, and lists its file as not fully scanned. A value after
+the first 64 is masked wherever the rule's complete text appears, but a copy
+of it that stands alone in another field is not reliably masked. Vet also runs
+the embedded rule pack over every permission grant and rule string it reads
+from any host, including Claude Code allow, ask, and deny entries directly
+under permissions and legacy allowedTools lists directly under an entry in the
+root projects object in ~/.claude.json, both as written and with a
+`Name(command)` tool wrapper and one trailing `:*` or ` *` removed, and
+reports a match as vet\-permission\-plaintext\-credential at high, naming the
+matched detection rule with a redacted preview. When the wrapper names a POSIX
+shell tool that the session scan also reads as one (Bash, run_shell_command,
+shell, exec_command and the others, but not powershell), vet also runs the
+built\-in command\-line password detector over the unwrapped command, with the
+stated limits it has in a session scan, and reports a hit the same way, naming
+the detector's rule id, such as sshpass\-password or mysql\-client\-password;
+a rule that both match is reported once, under the detector's id. From the
+Cursor CLI's ~/.cursor/cli\-config.json and a project's .cursor/cli.json, vet
+reads only permissions.allow, as grants, and permissions.deny, as rules, and
+nothing else in either file. In Gemini CLI's user policy files, allow,
+ask_user, deny, and safety checker entries can produce
+vet\-permission\-plaintext\-credential findings, and in Codex CLI's rules
+files, allow, prompt and forbidden calls can. Vet reports an unrestricted
+shell allow as vet\-permission\-overbroad at high with the detail
 run_shell_command(*). From VS Code's user and profile settings.json files and
 a workspace's .vscode/settings.json, vet reads only the entries of
 chat.tools.terminal.autoApprove and of the deprecated
@@ -203,29 +228,28 @@ with \-\-all\-projects or \-\-project\-only. The text report opens with `Skarn
 vetted an evidence home's AI assistant configuration`. On stderr, vet prints
 `skarn: vet read the evidence home's own configuration; project files and the
 system layer were not read`. Vet and inventory accept a plain UNC home or a
-root you name with GEMINI_CLI_HOME, CODEX_HOME, GROK_HOME, COPILOT_HOME,
-KIRO_HOME, CLINE_DIR, CLINE_DATA_DIR, CLINE_MCP_SETTINGS_PATH,
-CLINE_PROVIDER_SETTINGS_PATH, CLINE_GLOBAL_SETTINGS_PATH, LOCALAPPDATA or
-VSCODE_APPDATA. Use either separator in \e\eserver\eshare\epath, including
-//server/share/path on macOS and Linux. The same rule applies when assess
-reads saved approvals or check builds the inventory line. If HOME uses a
-refused spelling, discovery reports one NetworkPathRefused gap and reads
-nothing under it. Skarn still refuses network paths in recorded project keys,
-session records, gitdir: pointers and link targets. With \-\-all\-projects in
-a live network home, vet checks recorded project keys and gitdir: pointers and
-opens accepted paths as it does for a local home. It still refuses a network
-path to a CLAUDE_CONFIG_DIR or SKARN_CLAUDE_DIRS state file. Below an evidence
-home or a network root you name, vet and inventory skip each symbolic link. A
-network target gives NetworkPathRefused and any other target gives
-SymlinkNotFollowed. EntryKindUnresolved means Skarn cannot determine an
-entry's kind. PathLeavesAnchor means a path would climb above its root through
-\&.. or contains a Windows component with a colon. A Grok hooks\-paths entry
-outside its evidence home or live network Grok root gives OutsideAnchor. Skarn
-never opens that entry, even if it names a local hook file. A live local
-registry can still name an outside file. Skarn refuses \e??\e and \eDevice\e
-registry entries in every mode. Skarn cannot see a link that an SMB server
-resolves itself. A Distributed File System referral can direct the client to
-another server.
+root you name with CLAUDE_CONFIG_DIR, SKARN_CLAUDE_DIRS, GEMINI_CLI_HOME,
+CODEX_HOME, GROK_HOME, COPILOT_HOME, KIRO_HOME, CLINE_DIR, CLINE_DATA_DIR,
+CLINE_MCP_SETTINGS_PATH, CLINE_PROVIDER_SETTINGS_PATH,
+CLINE_GLOBAL_SETTINGS_PATH, LOCALAPPDATA or VSCODE_APPDATA. Use either
+separator in \e\eserver\eshare\epath, including //server/share/path on macOS
+and Linux. The same rule applies when assess reads saved approvals or check
+builds the inventory line. If HOME uses a refused spelling, discovery reports
+one NetworkPathRefused gap and reads nothing under it. Skarn still refuses
+network paths in recorded project keys, session records, gitdir: pointers and
+link targets. With \-\-all\-projects in a live network home, vet checks
+recorded project keys and gitdir: pointers and opens accepted paths as it does
+for a local home. Below an evidence home or a network root you name, vet and
+inventory skip each symbolic link. A network target gives NetworkPathRefused
+and any other target gives SymlinkNotFollowed. EntryKindUnresolved means Skarn
+cannot determine an entry's kind. PathLeavesAnchor means a path would climb
+above its root through .. or contains a Windows component with a colon. A Grok
+hooks\-paths entry outside its evidence home or live network Grok root gives
+OutsideAnchor. Skarn never opens that entry, even if it names a local hook
+file. A live local registry can still name an outside file. Skarn refuses
+\e??\e and \eDevice\e registry entries in every mode. Skarn cannot see a link
+that an SMB server resolves itself. A Distributed File System referral can
+direct the client to another server.
 .SH OPTIONS
 .TP
 \fB\-\-format\fR \fIfmt\fR
@@ -257,13 +281,17 @@ reached its 64\-value limit on one permission rule, or the search for the
 escaped spellings of detected values reached one of its limits, fails closed
 the same way. A partial view of the configuration is never reported as clean.
 Implied by \-\-fail\-on\-severity; when a finding also reaches that threshold,
-the run exits 1, which takes precedence over 6. A home directory that cannot
+the run exits 1, which takes precedence over 6. With \-\-manifest, a manifest
+entry that changed during the run, could not be read to the end or could not
+be checked again at the end, and a file opened under the evidence home whose
+path could not be placed there, also fail closed with exit 6 under this flag;
+\-\-fail\-on\-severity alone does not count them. A home directory that cannot
 be resolved at all exits 6 regardless of this flag, except under
 \-\-project\-only, which reads no home file.
 .TP
 \fB\-\-offline\fR
-Disable all network access. Vet never makes a network call; this is the
-belt\-and\-suspenders guarantee.
+Disable every network connection Skarn makes. Vet never makes a network call;
+this is the belt\-and\-suspenders guarantee.
 .TP
 \fB\-\-no\-color\fR
 Disable colored output.
@@ -271,14 +299,14 @@ Disable colored output.
 \fB\-\-all\-projects\fR
 Add the projects Claude Code records as projects keys in ~/.claude.json and in
 the .claude.json of each config directory named by CLAUDE_CONFIG_DIR or
-SKARN_CLAUDE_DIRS. Vet reads only the projects keys from those declared
-directories' state files and vets none of their other content. Skarn always
-vets the working directory's own project too, so projectsVetted is at least 1.
-Each project includes its starting directory, git top and main checkout when
-present, and the .vscode/settings.json directly at each of them. A recorded
-path that is not an existing absolute directory counts as skipped; a refused
-key is a coverage gap. Vet resolves at most 1024 distinct keys in sorted order
-across all state files; keys past that budget produce one
+SKARN_CLAUDE_DIRS. When CLAUDE_CONFIG_DIR replaces ~/.claude.json, vet still
+adds that file's projects keys and vets none of its other content. Skarn
+always vets the working directory's own project too, so projectsVetted is at
+least 1. Each project includes its starting directory, git top and main
+checkout when present, and the .vscode/settings.json directly at each of them.
+A recorded path that is not an existing absolute directory counts as skipped;
+a refused key is a coverage gap. Vet resolves at most 1024 distinct keys in
+sorted order across all state files; keys past that budget produce one
 ProjectBudgetExceeded coverage gap. You cannot combine \-\-all\-projects with
 \-\-project\-only.
 .TP
@@ -292,17 +320,32 @@ git top and main checkout from the working directory. You cannot combine
 \fB\-\-evidence\-home\fR \fIdir\fR
 Read a copied home's default session stores (Pro). For configuration
 discovery, Skarn reads the copied home's own assistant configuration. Skarn
-looks where this machine's operating system keeps each store, so a copy taken
-on another operating system can show fewer session or configuration rows. The
-Compliance API export root resolves under dir too, and reading it still needs
-Enterprise. Session discovery ignores store overrides, XDG_DATA_HOME,
-XDG_CONFIG_HOME and SKARN_COMPLIANCE_EXPORT_DIR. The license, EULA record,
-~/.skarn.json, caches and outputs stay with the examiner. Skarn ignores the
-copied .skarn.json. Skarn resolves ~/ in sessions_path under dir and reports
-skipped absolute paths. All history is in scope unless you specify \-\-hours,
-\-\-since or \-\-until. Only an explicit \-\-baseline applies. Assess reads
-the copied home's saved permission rules for saved_approvals when in scope.
-Vet reads only home\-layer configuration and refuses \-\-all\-projects and
+detects the layout from the copied home. AppData/Roaming or AppData/Local
+marks a Windows home. Library/Application Support marks a macOS home. If none
+of these directories exists, Skarn reads the home as Linux. One line on stderr
+names the layout Skarn reads and the markers the home holds. A link at a
+marker path, or an entry there that Skarn cannot examine, counts as that
+marker, is never followed, and is shown as (not examined). Use
+\-\-evidence\-os to set the layout. If you set a layout and the home holds a
+marker of another layout, a second stderr line names that marker. If a run
+finds no session, one more stderr line names \-\-evidence\-os, unless the
+second line was printed; vet reads no session and never prints it. If the home
+holds both a Windows marker and the macOS marker, Skarn exits 1 until you name
+the layout with \-\-evidence\-os. A partial Windows copy with only
+dot\-directories reads as Linux. Use \-\-evidence\-os windows for that copy.
+If the copy process changes the case of names, Skarn can read fewer stores. On
+a case\-insensitive volume, a marker matches regardless of case. If a home
+holds another system's marker, Skarn reads that layout. Use \-\-evidence\-os
+to select the intended layout. The Compliance API export root resolves under
+dir too, and reading it still needs Enterprise. Session discovery ignores
+store overrides, XDG_DATA_HOME, XDG_CONFIG_HOME and
+SKARN_COMPLIANCE_EXPORT_DIR. The license, EULA record, ~/.skarn.json, caches
+and outputs stay with the examiner. Skarn ignores the copied .skarn.json.
+Skarn resolves ~/ in sessions_path under dir and reports skipped absolute
+paths. All history is in scope unless you specify \-\-hours, \-\-since or
+\-\-until. Only an explicit \-\-baseline applies. Assess reads the copied
+home's saved permission rules for saved_approvals when in scope. Vet reads
+only home\-layer configuration and refuses \-\-all\-projects and
 \-\-project\-only. Inventory reads sessions and home\-layer configuration. Its
 \-\-project filter applies only to sessions. Check writes the same
 skarn.inventory line with \-\-format ndjson and refuses \-\-drop,
@@ -323,7 +366,88 @@ or 5 (insufficient tier) before evidence access. Input files can reside
 anywhere. JSON, SARIF, NDJSON and the audit record have no dedicated
 evidence\-home field. Finding paths show the directory. The evidence pack
 names it on one line. For check, \-\-fail\-on\-scan\-error fails incomplete
-scans. Requires a Pro license.
+scans. Skarn opens no network connection of its own to read an evidence home
+and sends nothing from it off the machine. When the home you name is on a
+network share, your operating system reads those files over the network.
+Requires a Pro license.
+.TP
+\fB\-\-evidence\-os\fR \fIlayout\fR
+Use this layout to read the copied home. Requires \-\-evidence\-home. Use
+windows, macos or linux. One of: windows, macos, linux. Requires a Pro
+license.
+.TP
+\fB\-\-manifest\fR \fIpath\fR
+Write a manifest of every file Skarn read under the evidence home to this new
+file, as JSON Lines in UTF\-8: a header line, one line per file sorted by the
+bytes of its relative path, and a summary line. Requires \-\-evidence\-home.
+The header carries record header, schema 1, the skarn version, the verb,
+evidence_home, layout, layout_source (detected, or forced when
+\-\-evidence\-os was given) and started. Each file line carries record file,
+path (the path relative to the evidence home, with / between components;
+path_hex, the lowercase hex of the bytes, replaces it when the name is not
+valid UTF\-8), hosts (the assistants whose code read the file), size, mtime_ns
+and mtime from the first open, status, completed_bytes, sha256 and
+final_checked when the status is hashed, error when it is unreadable, and
+neither when it is moving. The summary line counts files, hashed, moving,
+unreadable, unresolved, final_unchecked and completed_bytes and carries
+finished. A file is listed when Skarn made at least one read call on it, a
+4\-byte probe included, whatever the call returned; a file Skarn only opened
+to check its size or type, or never opened, is not listed, and neither is an
+input Skarn reads for itself, even one stored under the evidence home
+(\-\-rules, \-\-policy, \-\-baseline, \-\-sbom, the canary file, the PII key
+file, ~/.skarn.json, the license file), nor anything outside the evidence
+home. Skarn hashes bytes as its readers consume them. At the end of the run it
+reopens each file that no read covered whole, checks that the device, inode,
+size and modification time still match the first open, and reads from the
+first byte the in\-order hash has not seen to the end, so every sha256 equals
+what sha256sum prints for the file; bytes a reader took out of order, such as
+SQLite pages, are read again, so a page\-served store can cost up to its size
+again, and completed_bytes reports that cost. A file whose identity, size or
+time changed during the run is moving and carries no digest; one Skarn could
+not read to the end is unreadable and names the error. Finally Skarn checks
+each hashed file once more without reading it; final_checked false means that
+check could not be made. That check shows the file matched at the moment it
+was observed, not throughout the run: a rewrite that keeps the device, inode,
+size and modification time between observations is not seen. A file is keyed
+by the exact name Skarn opened it under, so two hard links to one file, or two
+letter\-case spellings of one name on a case\-insensitive volume, are two
+entries with one digest. Under \-\-personal\-data a detected personal\-data
+value inside path, path_hex or the header's evidence home is masked as on
+every other surface, a whole path component that percent\-decodes to such a
+value included, and the entry keeps its size, time and digest, so you can
+match the file by digest. The manifest is created with owner\-only permissions
+on macOS and Linux (on Windows it takes the permissions of its directory) in
+the directory Skarn opened before reading any evidence, and is published with
+a link that never replaces an existing name; a failed write can leave a
+private temporary file with a hex name beside it. Skarn refuses the run with
+exit 1 before reading any evidence when a file, a directory or a link already
+stands at the path, the directory does not exist, the path or its directory
+lies under the evidence home, or the path names another output of the run
+(letter case ignored); it exits 6 when it cannot check the path. A run that
+ends on a usage error or a scan failure writes no manifest. A manifest that
+cannot be completed or written, a name that appears at the path during the
+run, a file that is replaced at the path while Skarn publishes it, or a
+directory that moved under the evidence home exits 6 with one stderr line, and
+no report follows on check. Right after publishing, Skarn checks every output
+the run writes later, such as the \-\-audit\-log record or the
+\-\-baseline\-create file: one that resolves to the manifest itself is refused
+with exit 6, nothing is written there and the manifest stays. After a
+successful write, stderr gives one line for each of moving, unreadable,
+unresolved (files opened under the evidence home whose path could not be
+placed there, not listed) and final_unchecked that is not zero; on check and
+vet \-\-fail\-on\-scan\-error turns any of them into exit 6. On assess any of
+them makes the terminal summary and the Markdown and HTML reports say coverage
+was incomplete and name the manifest numbers. When export or stats cannot
+write its \-o file, it exits 1 and writes no manifest. Two assumptions bound
+what the manifest proves: no other user can write its directory during the
+run, and nothing renames or relinks the evidence home's directories, any
+output, or any output's directory while the run is writing. Skarn catches a
+breach where it is cheap to see: a directory renamed around an open, the
+manifest's directory moved before the create or before the link, a file
+swapped in after the link, and a later output that names the manifest. It does
+not catch a later output whose directory is redirected onto the manifest's
+directory after that check, because the writer resolves the name again.
+Requires a Pro license.
 .SH FILES
 .TP
 \fB~/.claude/settings.json, ~/.claude/settings.local.json, ./.claude/settings.json, ./.claude/settings.local.json\fR
@@ -335,24 +459,27 @@ Claude Code records.
 .TP
 \fB~/.claude.json, ~/.mcp.json, ./.mcp.json\fR
 Claude Code MCP server definitions and the legacy per\-project allowedTools
-lists in ~/.claude.json. Read, never written. Vet reads the project\-local
-file at the working directory, the git top and, in a linked worktree, the main
-checkout. Assess reads the project\-local file in the working directory's
-project and in every project Claude Code records. The Copilot CLI also loads a
-project .mcp.json, so vet reads its bare entries as Copilot CLI servers under
-the Copilot CLI's own source row: each top\-level key other than mcpServers
-whose value is an object, and mcpServers itself when that object holds a
-command, url, httpUrl, serverUrl or endpoint string directly; the servers
-inside mcpServers stay Claude Code's. ~/.mcp.json has no Copilot CLI row of
-its own, but when the home directory is itself a visited project, vet reads
-the .mcp.json there as that project's file under both rows, as the Copilot CLI
-loads a .mcp.json from the working directory. A container server's locator
-starts mcpServers.<name> and a bare server's starts <name>, so the two can
-coincide (a container server a and a bare server named mcpServers.a), and a
-finding does not say which reading produced it. \-\-all\-projects reads the
-projects keys in ~/.claude.json and also in $CLAUDE_CONFIG_DIR/.claude.json
-and each $SKARN_CLAUDE_DIRS entry's .claude.json; Skarn does not vet those
-declared directories' other content.
+lists in ~/.claude.json, or in the .claude.json of a config directory named by
+CLAUDE_CONFIG_DIR or SKARN_CLAUDE_DIRS. Read, never written. Vet reads the
+project\-local file at the working directory, the git top and, in a linked
+worktree, the main checkout. Assess reads the project\-local file in the
+working directory's project and in every project Claude Code records. The
+Copilot CLI also loads a project .mcp.json, so vet reads its bare entries as
+Copilot CLI servers under the Copilot CLI's own source row: each top\-level
+key other than mcpServers whose value is an object, and mcpServers itself when
+that object holds a command, url, httpUrl, serverUrl or endpoint string
+directly; the servers inside mcpServers stay Claude Code's. ~/.mcp.json has no
+Copilot CLI row of its own, but when the home directory is itself a visited
+project, vet reads the .mcp.json there as that project's file under both rows,
+as the Copilot CLI loads a .mcp.json from the working directory. A container
+server's locator starts mcpServers.<name> and a bare server's starts <name>,
+so the two can coincide (a container server a and a bare server named
+mcpServers.a), and a finding does not say which reading produced it.
+\-\-all\-projects reads the projects keys in ~/.claude.json and also in
+$CLAUDE_CONFIG_DIR/.claude.json and each $SKARN_CLAUDE_DIRS entry's
+\&.claude.json. When CLAUDE_CONFIG_DIR is set, vet reads only the projects keys
+of ~/.claude.json and vets the rest of $CLAUDE_CONFIG_DIR/.claude.json in its
+place.
 .TP
 \fB~/.claude/plugins/, ~/.claude/skills/\fR
 Installed Claude Code plugins and skills. Vet reads each plugin.json and
@@ -916,12 +1043,12 @@ Support/Code/User on macOS, and $XDG_CONFIG_HOME/Code/User on Linux (falling
 back to ~/.config/Code/User). A directory that is relative, spelled as a
 network or device path, or holds a control character is one coverage gap, and
 nothing under it is read; the CLI verbs admit a plain UNC directory and follow
-no link below it, while the MCP vet_configs tool refuses it. Under
-\-\-evidence\-home the directory is the copied home's own, located by the
-layout of the operating system Skarn runs on, and VSCODE_APPDATA is ignored.
-\-\-project\-only reads none of these files. VS Code Insiders, VSCodium and
-the other forks, the \-\-user\-data\-dir switch, portable mode, remote and
-agent\-host settings are not read. Vet reads two settings and nothing else:
+no link below it, while the MCP vet_configs tool refuses it. With
+\-\-evidence\-home, Skarn locates the directory using the copied home's
+selected layout and ignores VSCODE_APPDATA. \-\-project\-only reads none of
+these files. VS Code Insiders, VSCodium and the other forks, the
+\-\-user\-data\-dir switch, portable mode, remote and agent\-host settings are
+not read. Vet reads two settings and nothing else:
 chat.tools.terminal.autoApprove and the deprecated
 chat.agent.terminal.autoApprove, which VS Code still merges over it. The four
 deprecated list settings beside them (chat.agent.terminal.allowList,
@@ -1029,13 +1156,12 @@ Support/Code/User on macOS, and $XDG_CONFIG_HOME/Code/User on Linux (falling
 back to ~/.config/Code/User). A directory that is relative, spelled as a
 network or device path, or holds a control character is one coverage gap, and
 nothing under it is read; the CLI verbs admit a plain UNC directory and follow
-no link below it, while the MCP vet_configs tool refuses it. Under
-\-\-evidence\-home the directory is the copied home's own, located by the
-layout of the operating system Skarn runs on, and VSCODE_APPDATA is ignored.
-On Windows, when VSCODE_APPDATA, APPDATA and USERPROFILE are all unset or
-empty, vet reads neither legacy copy and reports no gap. \-\-project\-only
-reads neither legacy copy. VS Code Insiders, VSCodium, Windsurf and the other
-forks are not read.
+no link below it, while the MCP vet_configs tool refuses it. With
+\-\-evidence\-home, Skarn locates the directory using the copied home's
+selected layout and ignores VSCODE_APPDATA. On Windows, when VSCODE_APPDATA,
+APPDATA and USERPROFILE are all unset or empty, vet reads neither legacy copy
+and reports no gap. \-\-project\-only reads neither legacy copy. VS Code
+Insiders, VSCodium, Windsurf and the other forks are not read.
 .TP
 \fB~/Library/Application Support/Cursor/User/globalStorage/saoudrizwan.claude\-dev/settings/cline_mcp_settings.json (macOS), ~/.config/Cursor/User/globalStorage/saoudrizwan.claude\-dev/settings/cline_mcp_settings.json (Linux), %APPDATA%\eCursor\eUser\eglobalStorage\esaoudrizwan.claude\-dev\esettings\ecline_mcp_settings.json (Windows)\fR
 The copy of Cline's MCP server definitions that the Cline extension wrote in
@@ -1066,11 +1192,11 @@ inherited from VS Code's source and has not been measured on a Cursor install.
 A directory that is relative, spelled as a network or device path, or holds a
 control character is one coverage gap, and nothing under it is read; the CLI
 verbs admit a plain UNC directory and follow no link below it, while the MCP
-vet_configs tool refuses it. Under \-\-evidence\-home the directory is the
-copied home's own, located by the layout of the operating system Skarn runs
-on, and VSCODE_APPDATA is ignored. On Windows, when VSCODE_APPDATA, APPDATA
-and USERPROFILE are all unset or empty, vet reads neither legacy copy and
-reports no gap. \-\-project\-only reads neither legacy copy.
+vet_configs tool refuses it. With \-\-evidence\-home, Skarn locates the
+directory using the copied home's selected layout and ignores VSCODE_APPDATA.
+On Windows, when VSCODE_APPDATA, APPDATA and USERPROFILE are all unset or
+empty, vet reads neither legacy copy and reports no gap. \-\-project\-only
+reads neither legacy copy.
 .TP
 \fB~/.cursor/cli\-config.json\fR
 Cursor CLI permissions. Vet reads only permissions.allow, as grants, and
@@ -1305,6 +1431,16 @@ entry that carries a credential reaches every clone; the pre\-commit hook, and
 the GitHub Action when its vet input is true, read them through
 \-\-project\-only. Assess reads them in the working directory's project and in
 every project Claude Code records.
+.TP
+\fB$CLAUDE_CONFIG_DIR/settings.json, $CLAUDE_CONFIG_DIR/settings.local.json, $CLAUDE_CONFIG_DIR/.claude.json\fR
+The Claude Code user settings, local settings and state file of a config
+directory. Read, never written. Vet, assess, inventory and the MCP vet_configs
+tool read them in the directory CLAUDE_CONFIG_DIR names, in place of
+~/.claude/settings.json, ~/.claude/settings.local.json and ~/.claude.json, and
+in each SKARN_CLAUDE_DIRS entry as well. The sandbox pattern is read from that
+directory's settings.json, where vet judges the preset, ~/ entries and
+absolute entries only, leaving a relative entry unjudged and that directory's
+own .credentials.json uncounted.
 .SH "SEE ALSO"
 skarn(1)
 .SH COPYRIGHT

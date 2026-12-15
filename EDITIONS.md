@@ -1,6 +1,6 @@
 # Skarn editions - the free/paid boundary
 
-Generated from docs/cli-model.toml by docs/build_manpage.py (regenerate with `zig build man`); do not edit by hand. skarn 0.39.0.
+Generated from docs/cli-model.toml by docs/build_manpage.py (regenerate with `zig build man`); do not edit by hand. skarn 1.0.1.
 
 One binary for every tier. The free tier is the full local product, not a trial: the entire detection engine, every output format except the Pro evidence pack, and redaction, under a free license available to anyone who registers - an individual or an organization alike. Paid tiers unlock org capabilities: distributing policy and accepted-findings baselines across a team, compliance evidence, the maintained feed, and real-time enforcement. Pro unlocks them for one developer. Team unlocks the same for 2 to 24 developers and adds seat assignment, invitations and organization management, which the licensing service provides and the binary does not gate, so the Team table below has no rows of its own.
 
@@ -39,6 +39,9 @@ skarn check and the serve security view require a license; the free license is i
 | --baseline-merge | No - refuses fail-closed with exit 5 before any scan | Org-distributed accepted-findings sets with per-entry provenance; a personal baseline file is free. |
 | --audit-log | No - refuses fail-closed with exit 5 before any scan | Tamper-evident scan records are org compliance evidence. |
 | --evidence-home | No - refuses fail-closed with exit 5 before any scan | Examining a copy of another user's home is forensic work for an investigating team; scanning your own machine stays free. |
+| --personal-data | No - refuses fail-closed with exit 5 before any scan | Detecting bank account and identity document numbers serves a data-protection program; credential detection stays free. |
+| --evidence-os | No - refuses fail-closed with exit 5 before any scan | Selecting the layout of a copied home is part of forensic evidence scanning. |
+| --manifest | No - refuses fail-closed with exit 5 before any scan | Recording which files were read is part of forensic evidence scanning. |
 | --baseline <directory> (org union) | No - refuses fail-closed with exit 5 before any scan | Unions every member's accepted-findings set at scan time; a personal baseline file is free. |
 | Evidence pack: check --format evidence | No - with a registered free license, check --format evidence refuses fail-closed with exit 5 before any scan runs (a machine with no usable license is refused earlier, at exit 7); the free formats text, json, sarif, and ndjson are unaffected | A redacted Markdown record of one scan - coverage, findings and dispositions, baseline triage, and the audit-chain reference - shaped to file into a product technical file, with release-lineage fields (--product, --product-version, --build-id, --sbom-ref) binding it to a build. Org compliance evidence, the same class as the Pro audit log it references. It is tamper-evident against in-place edits and reordering of the referenced audit records; it is NOT signed and does NOT provide cryptographic non-repudiation. Trailing truncation of an append-only log is not self-detectable. For stronger assurance, anchor the audit-log head hash off-machine. |
 
