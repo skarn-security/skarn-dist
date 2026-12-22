@@ -1,6 +1,6 @@
 # Skarn editions - the free/paid boundary
 
-Generated from docs/cli-model.toml by docs/build_manpage.py (regenerate with `zig build man`); do not edit by hand. skarn 1.0.1.
+Generated from docs/cli-model.toml, docs/sidecars/skarn-send/cli-model.toml, docs/sidecars/skarn-collect/cli-model.toml by docs/build_manpage.py (regenerate with `zig build man`); do not edit by hand. skarn 1.1.0.
 
 One binary for every tier. The free tier is the full local product, not a trial: the entire detection engine, every output format except the Pro evidence pack, and redaction, under a free license available to anyone who registers - an individual or an organization alike. Paid tiers unlock org capabilities: distributing policy and accepted-findings baselines across a team, compliance evidence, the maintained feed, and real-time enforcement. Pro unlocks them for one developer. Team unlocks the same for 2 to 24 developers and adds seat assignment, invitations and organization management, which the licensing service provides and the binary does not gate, so the Team table below has no rows of its own.
 
@@ -28,6 +28,8 @@ skarn check and the serve security view require a license; the free license is i
 | skarn taxonomies and --audit-verify | Auditors verify evidence and the standards crosswalk without a license. |
 | The Copilot in Code session store and its session index | Every session store on a single machine is read on the free tier, the Copilot in Code transcripts and their session-store.db included; the one store the paid tiers gate is the Compliance API export. |
 | skarn inventory and the skarn.inventory ndjson line | Knowing which assistants, MCP servers and guard modes a machine has is the inventory a defender needs before any paid control. Reading a copied home's sessions and configuration with --evidence-home requires Pro. |
+| skarn-send (every command) | The sender carries drops that a licensed skarn check already wrote. |
+| skarn-collect --help, skarn-collect --version | Help and the version need no license. |
 
 ## Pro
 
@@ -59,3 +61,4 @@ Team includes every Pro capability above and gates no flag of its own; the intro
 | Fleet console, SSO/RBAC, central reporting (roadmap) | No - not built yet | Org-scale centralization, reserved in the entitlement layer. |
 | Compliance API export source: reading a Claude Enterprise transcript export | No - the export sessions are counted and withheld unread, with the notice `N compliance export session(s) found; reading them needs an Enterprise license`; every other session store on the machine is read as usual | The export is an organization-wide feed that exists only for a Claude Enterprise organization, so reading it is the organization console surface, while every single-machine session store stays free. Producing the export with the MIT exporter kit needs no license. Under a lesser entitlement that still reaches discovery, the scan counts the export sessions it found, reads none of them, and every session-reading surface prints one notice naming the count; everything else on the machine scans exactly as before, and the notice is never a partial-scan verdict. |
 | Fleet aggregation and the executive readout: skarn fleet aggregate, skarn fleet readout | No - both subcommands refuse fail-closed with exit 5 before reading a file (exit 7 when no usable license is installed); --help stays ungated | Folding many machines' drop artifacts into the org aggregate, and rendering the leadership readout from it, is the org console surface; producing a drop for one machine stays free. Both subcommands refuse with exit 5 before reading any file without an Enterprise license, and exit 7 with no usable license at all. The drop schema and the scheduling kit stay public, so a SIEM can still ingest drops without a license. |
+| skarn-collect (every command) | No - Enterprise license required | The collector is the network face of central reporting: it receives every enrolled machine's drops into the spool skarn fleet aggregate reads. |

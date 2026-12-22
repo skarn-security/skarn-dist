@@ -1,0 +1,7 @@
+{
+ "schemaVersion": 1,
+ "org": "Halite Group (fixture)",
+ "machines": [
+  {"identity": "vito.arnell", "projects": ["basalt-etl"]}
+ ]
+}

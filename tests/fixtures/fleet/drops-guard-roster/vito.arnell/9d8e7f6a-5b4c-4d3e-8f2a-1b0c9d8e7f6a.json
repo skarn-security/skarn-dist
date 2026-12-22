@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 4,
+ "runId": "9d8e7f6a-5b4c-4d3e-8f2a-1b0c9d8e7f6a",
+ "generatedAt": "2026-07-31T07:30:00Z",
+ "skarnVersion": "0.31.0",
+ "identity": "vito.arnell",
+ "org": "Halite Group (fixture)",
+ "host": "vito-xps",
+ "window": 24,
+ "scope": {"projects": ["basalt-etl"], "resolved": ["basalt-etl"]},
+ "riskScore": 0,
+ "severity": {"critical": 0, "high": 0, "medium": 0, "low": 0},
+ "findings": 0,
+ "chains": 0,
+ "crossSessionChains": 0,
+ "sessions": 1,
+ "tools": ["claude"],
+ "lastActivity": "2026-07-31T07:02:19Z",
+ "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+ "guardMode": "enforce",
+ "lastDeny": {"at": "2026-07-31T07:20:00Z", "agent": "claude", "event": "PreToolUse", "tool": "Bash", "rule": "aws-secret-access-key", "severity": "critical", "project": "obsidian-vault", "preview": "w****EY"},
+ "reserved": {"egress": []}
+}

@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 4,
+ "runId": "3e9d8c7b-6a5f-4e2d-9c1b-0a9f8e7d6c5b",
+ "generatedAt": "2026-07-31T07:50:00Z",
+ "skarnVersion": "0.31.0",
+ "identity": "sanjin.oreb",
+ "org": "Halite Group (fixture)",
+ "host": "sanjin-thinkpad",
+ "window": 0,
+ "scope": {"projects": ["/srv/clients/halite"], "resolved": ["pumice-docs", "tuff-pipeline"]},
+ "riskScore": 0,
+ "severity": {"critical": 0, "high": 0, "medium": 0, "low": 0},
+ "findings": 0,
+ "chains": 0,
+ "crossSessionChains": 0,
+ "sessions": 4,
+ "tools": ["claude", "cursor"],
+ "lastActivity": "2026-07-30T16:31:04Z",
+ "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+ "guardMode": "enforce",
+ "reserved": {"egress": []}
+}

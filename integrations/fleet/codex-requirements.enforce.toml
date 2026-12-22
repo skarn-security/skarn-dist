@@ -1,0 +1,39 @@
+allow_managed_hooks_only = true
+
+[[hooks.UserPromptSubmit]]
+
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-codex-audit.jsonl \"__SKARN_PATH__\" guard --agent codex --guard-mode enforce; else exit 0; fi"
+command_windows = "if (Test-Path -LiteralPath \"__SKARN_PATH_WINDOWS__\") { $env:SKARN_GUARD_LOG=\"$env:USERPROFILE\\.cache\\skarn\\guard-codex-audit.jsonl\"; & \"__SKARN_PATH_WINDOWS__\" guard --agent codex --guard-mode enforce } else { exit 0 }"
+timeout = 5
+statusMessage = "skarn: scanning prompt"
+
+[[hooks.PreToolUse]]
+matcher = "Bash|apply_patch|spawn_agent|mcp__.*"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-codex-audit.jsonl \"__SKARN_PATH__\" guard --agent codex --guard-mode enforce; else exit 0; fi"
+command_windows = "if (Test-Path -LiteralPath \"__SKARN_PATH_WINDOWS__\") { $env:SKARN_GUARD_LOG=\"$env:USERPROFILE\\.cache\\skarn\\guard-codex-audit.jsonl\"; & \"__SKARN_PATH_WINDOWS__\" guard --agent codex --guard-mode enforce } else { exit 0 }"
+timeout = 5
+statusMessage = "skarn: scanning tool call"
+
+[[hooks.PermissionRequest]]
+matcher = "Bash|apply_patch|spawn_agent|mcp__.*"
+
+[[hooks.PermissionRequest.hooks]]
+type = "command"
+command = "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-codex-audit.jsonl \"__SKARN_PATH__\" guard --agent codex --guard-mode enforce; else exit 0; fi"
+command_windows = "if (Test-Path -LiteralPath \"__SKARN_PATH_WINDOWS__\") { $env:SKARN_GUARD_LOG=\"$env:USERPROFILE\\.cache\\skarn\\guard-codex-audit.jsonl\"; & \"__SKARN_PATH_WINDOWS__\" guard --agent codex --guard-mode enforce } else { exit 0 }"
+timeout = 5
+statusMessage = "skarn: checking permission"
+
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-codex-audit.jsonl \"__SKARN_PATH__\" guard --agent codex --guard-mode enforce; else exit 0; fi"
+command_windows = "if (Test-Path -LiteralPath \"__SKARN_PATH_WINDOWS__\") { $env:SKARN_GUARD_LOG=\"$env:USERPROFILE\\.cache\\skarn\\guard-codex-audit.jsonl\"; & \"__SKARN_PATH_WINDOWS__\" guard --agent codex --guard-mode enforce } else { exit 0 }"
+timeout = 10
+statusMessage = "skarn: reviewing recent sessions"

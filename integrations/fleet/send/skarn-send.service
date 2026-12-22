@@ -1,0 +1,6 @@
+[Unit]
+Description=skarn-send scheduled scan and send
+
+[Service]
+Type=oneshot
+ExecStart="/usr/local/bin/skarn-send" run

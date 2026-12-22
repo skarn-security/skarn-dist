@@ -1,4 +1,4 @@
-.TH "SKARN-VET" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
+.TH "SKARN-VET" "1" "2026-06-23" "skarn 1.1.0" "Skarn Manual"
 .SH NAME
 skarn\-vet \- Vet the local AI config, read\-only and offline. Free, no
 license
@@ -6,46 +6,51 @@ license
 \fBskarn\fR \fBvet\fR [options]
 .SH DESCRIPTION
 Statically vet the local AI assistant configuration (hooks, MCP servers,
-permission grants and rules, terminal auto\-approve rules, plugins and skills)
-for risky patterns across Claude Code, Codex CLI, Grok Build (formerly
-Cursor), the Copilot CLI and VS Code Copilot Chat, Copilot in Code, Gemini
-CLI, Grok Build CLI, Grok Bot, Cline, the Kiro CLI (including its migrated
-Amazon Q Developer CLI configuration), and Microsoft Scout. Read\-only, and
-offline for local roots; free, no license for a live home. With
-\-\-evidence\-home <dir> (Pro), vet reads only the copied home's own
-configuration files.
+permission grants and rules, terminal auto\-approve rules, always\-applied
+project rules, folder\-open tasks, plugins and skills) for risky patterns
+across Claude Code, Codex CLI, Grok Build (formerly Cursor), the Copilot CLI
+and VS Code Copilot Chat, Copilot in Code, Gemini CLI, the Antigravity CLI,
+Grok Build CLI, Grok Bot, Cline, the Kiro CLI (including its migrated Amazon Q
+Developer CLI configuration), and Microsoft Scout. Read\-only, and offline for
+local roots; free, no license for a live home. With \-\-evidence\-home <dir>
+(Pro), vet reads only the copied home's own configuration files.
 .PP
 Statically vet this machine's AI assistant configuration \- hook commands, MCP
 server definitions, permission grants and rules, Gemini CLI's user policy
 files, Codex CLI's rules files, VS Code Copilot Chat terminal auto\-approve
-rules, and installed plugins and skills across Claude Code, Codex CLI, Grok
-Build (formerly Cursor), the Copilot CLI and VS Code Copilot Chat, Copilot in
-Code, Gemini CLI, Grok Build CLI, Grok Bot, Cline, the Kiro CLI (including its
-migrated Amazon Q Developer CLI configuration), and Microsoft Scout \- and
-report the risky patterns it finds: hooks that exfiltrate local content or
-fetch\-and\-execute remote code, hooks that post the session event envelope to
-a remote http endpoint, hooks that rewrite an assistant's own config, MCP
-endpoints on remote hosts, MCP launchers with no pinned version or digest,
-permission grants that approve a whole class of actions, a Claude Code user
-setting that lets sandboxed shell commands read a credential location its
-sandbox hides by default, grants that let the assistant ask to widen its own
-authority, and extensions installed from a remote source or carrying no
-integrity marker. Two more patterns come from permission metadata and declared
-posture flags alone: plaintext credential stores whose file modes grant group
-or other read, and an assistant configured with an always\-on local\-exec and
-egress channel. Vet reports declared configuration, not the effective merge
-across layers, so a grant a higher layer denies, or a permission mode an
-administrator lock disables, is still surfaced: the declaration exists and is
-one edit away from active. The sandbox pattern is read only from Claude Code's
-user settings file (~/.claude/settings.json, or the settings.json of a config
-directory named by CLAUDE_CONFIG_DIR or SKARN_CLAUDE_DIRS), because in a
-project settings file Claude Code ignores the preset and an entry for a hidden
-location: it is sandbox.credentials.preset set to none, or a
-sandbox.filesystem.allowRead entry at or inside a hidden location. Vet
-resolves an entry that starts with ~/ from the home directory, an entry that
-starts with / as an absolute path, and any other entry from ~/.claude in the
-home settings file, resolves . and .. over the whole path, and compares the
-result with the hidden locations in the home directory,
+rules, the always\-applied project rules of Grok Build (formerly Cursor), VS
+Code folder\-open tasks, and installed plugins and skills across Claude Code,
+Codex CLI, Grok Build (formerly Cursor), the Copilot CLI and VS Code Copilot
+Chat, Copilot in Code, Gemini CLI, the Antigravity CLI, Grok Build CLI, Grok
+Bot, Cline, the Kiro CLI (including its migrated Amazon Q Developer CLI
+configuration), and Microsoft Scout \- and report the risky patterns it finds:
+hooks that exfiltrate local content or fetch\-and\-execute remote code, hooks
+that post the session event envelope to a remote http endpoint, hooks that
+rewrite an assistant's own config, a project hook that runs a file larger than
+1 MB, a project hook or a folder\-open task that runs an interpreter on a file
+that is not a script, an always\-applied project rule or a folder\-open task
+that runs an interpreter on a script inside an assistant or IDE configuration
+directory, MCP endpoints on remote hosts, MCP launchers with no pinned version
+or digest, permission grants that approve a whole class of actions, a Claude
+Code user setting that lets sandboxed shell commands read a credential
+location its sandbox hides by default, grants that let the assistant ask to
+widen its own authority, and extensions installed from a remote source or
+carrying no integrity marker. Two more patterns come from permission metadata
+and declared posture flags alone: plaintext credential stores whose file modes
+grant group or other read, and an assistant configured with an always\-on
+local\-exec and egress channel. Vet reports declared configuration, not the
+effective merge across layers, so a grant a higher layer denies, or a
+permission mode an administrator lock disables, is still surfaced: the
+declaration exists and is one edit away from active. The sandbox pattern is
+read only from Claude Code's user settings file (~/.claude/settings.json, or
+the settings.json of a config directory named by CLAUDE_CONFIG_DIR or
+SKARN_CLAUDE_DIRS), because in a project settings file Claude Code ignores the
+preset and an entry for a hidden location: it is sandbox.credentials.preset
+set to none, or a sandbox.filesystem.allowRead entry at or inside a hidden
+location. Vet resolves an entry that starts with ~/ from the home directory,
+an entry that starts with / as an absolute path, and any other entry from
+~/.claude in the home settings file, resolves . and .. over the whole path,
+and compares the result with the hidden locations in the home directory,
 ~/.claude/.credentials.json among them. In a config directory's settings.json,
 vet judges the preset, ~/ entries and absolute entries only: it leaves a
 relative entry unjudged and does not count that directory's own
@@ -63,15 +68,16 @@ no further. At each of them vet reads Claude Code's project files and the
 project\-level Cursor (.cursor/mcp.json, .cursor/hooks.json, and the Cursor
 CLI's .cursor/cli.json), Gemini CLI (.gemini/settings.json), Codex
 (.codex/config.toml, .codex/hooks.json, and the .codex/rules/ directory, which
-Codex CLI loads only in a trusted project) and Copilot CLI (.github/mcp.json,
-and the bare entries of .mcp.json) files and VS Code's .vscode/settings.json,
-whether or not the host trusts the folder, and reports each apart from the
-home file of the same name. Vet reads only the .vscode/settings.json directly
-at each of those directories, and under \-\-all\-projects at each recorded
-project directory and its own git top and main checkout, never one in a folder
-below them, so a subfolder's file is read only when vet starts there or Claude
-Code recorded it as a project. When CLAUDE_CONFIG_DIR is set and not empty,
-vet reads Claude Code's settings.json, settings.local.json and .claude.json in
+Codex CLI loads only in a trusted project), Copilot CLI (.github/mcp.json,
+\&.copilot/mcp\-config.json, and the bare entries of .mcp.json) and Antigravity
+(.agents/mcp_config.json) files and VS Code's .vscode/settings.json, whether
+or not the host trusts the folder, and reports each apart from the home file
+of the same name. Vet reads only the .vscode/settings.json directly at each of
+those directories, and under \-\-all\-projects at each recorded project
+directory and its own git top and main checkout, never one in a folder below
+them, so a subfolder's file is read only when vet starts there or Claude Code
+recorded it as a project. When CLAUDE_CONFIG_DIR is set and not empty, vet
+reads Claude Code's settings.json, settings.local.json and .claude.json in
 that directory in place of ~/.claude/settings.json,
 ~/.claude/settings.local.json and ~/.claude.json, and it reads the same three
 files in each SKARN_CLAUDE_DIRS entry as well; it reads ~/.mcp.json either
@@ -312,10 +318,10 @@ ProjectBudgetExceeded coverage gap. You cannot combine \-\-all\-projects with
 .TP
 \fB\-\-project\-only\fR
 Read project files only, with no home, system, host\-home, VS Code user or
-profile, or Copilot in Code profile file; a project's .vscode/settings.json is
-still read. Vet needs no home directory in this scope and still resolves the
-git top and main checkout from the working directory. You cannot combine
-\-\-project\-only with \-\-all\-projects.
+profile, or Copilot in Code profile file; a project's .vscode/settings.json
+and .vscode/tasks.json are still read. Vet needs no home directory in this
+scope and still resolves the git top and main checkout from the working
+directory. You cannot combine \-\-project\-only with \-\-all\-projects.
 .TP
 \fB\-\-evidence\-home\fR \fIdir\fR
 Read a copied home's default session stores (Pro). For configuration
@@ -453,9 +459,19 @@ Requires a Pro license.
 \fB~/.claude/settings.json, ~/.claude/settings.local.json, ./.claude/settings.json, ./.claude/settings.local.json\fR
 Claude Code hooks and permission rules (allow, ask, deny). Read, never
 written. Vet reads the project\-local pair at the working directory, the git
-top and, in a linked worktree, the main checkout. Assess reads the
-project\-local pair in the working directory's project and in every project
-Claude Code records.
+top and, in a linked worktree, the main checkout. For each hook command in a
+project file, vet also reads the size of the file the command runs, when the
+command names it by a relative path or from the project root, and nothing else
+about that file. A file larger than 1 MB (1,000,000 bytes) is reported as
+vet\-hook\-oversized\-script, whatever its path and the hook event, and an
+interpreter run on a file whose extension is not a script type for that
+interpreter is reported as vet\-command\-non\-script\-file. A link on the way
+to the file is a coverage gap and is not followed, an absent file is not
+reported, and a settings file whose hooks name more than 512 files, or hold a
+command nested more than four levels deep, is a coverage gap. Vet reads the
+hook's command and not a separate args list, so it does not judge a file that
+only args names. Assess reads the project\-local pair in the working
+directory's project and in every project Claude Code records.
 .TP
 \fB~/.claude.json, ~/.mcp.json, ./.mcp.json\fR
 Claude Code MCP server definitions and the legacy per\-project allowedTools
@@ -518,7 +534,8 @@ the state a fresh install is in since neither the CLI nor its
 against the path the file would occupy, so an untouched machine is not
 mistaken for an opted\-out one. Comments are tolerated, since GitHub documents
 JSONC for this file and the CLI writes a comment header into config.json
-beside it. Read\-only; never written.
+beside it. In mcp\-config.json trailing commas are accepted too, as the
+Copilot CLI accepts them. Read\-only; never written.
 .TP
 \fB~/.scout/m\-settings.json\fR
 Microsoft Scout's permission grants, auto\-approve settings, and experiment
@@ -1029,8 +1046,9 @@ Gemini CLI's project settings: MCP server definitions and hooks, read by vet
 at the working directory, the git top and, in a linked worktree, the main
 checkout whatever the folder\-trust state, because the file is on disk before
 the developer decides whether to trust the folder. Reported apart from
-~/.gemini/settings.json. Assess reads it in the working directory's project
-and in every project Claude Code records.
+~/.gemini/settings.json. Vet sizes the file a hook command runs and checks its
+extension as it does for a project's .claude/settings.json. Assess reads it in
+the working directory's project and in every project Claude Code records.
 .TP
 \fB~/Library/Application Support/Code/User/settings.json (macOS), ~/.config/Code/User/settings.json (Linux), %APPDATA%\eCode\eUser\esettings.json (Windows), ~/Library/Application Support/Code/User/profiles/<key>/settings.json (macOS), ~/.config/Code/User/profiles/<key>/settings.json (Linux), %APPDATA%\eCode\eUser\eprofiles\e<key>\esettings.json (Windows)\fR
 VS Code's user settings and the settings of each VS Code profile, read by vet
@@ -1441,6 +1459,93 @@ in each SKARN_CLAUDE_DIRS entry as well. The sandbox pattern is read from that
 directory's settings.json, where vet judges the preset, ~/ entries and
 absolute entries only, leaving a relative entry unjudged and that directory's
 own .credentials.json uncounted.
+.TP
+\fB./.cursor/rules/\fR
+Project rules of Grok Build (formerly Cursor). Vet reads every .mdc file in
+the directory and in its subfolders, three levels deep, at the working
+directory, the git top and, in a linked worktree, the main checkout. Vet reads
+the front matter by line and treats a rule as always applied unless the front
+matter is a plain list of keys in which alwaysApply is absent or false, so a
+quoted key, an indented or flow mapping and a front matter that never closes
+all count as always applied. It reports an always\-applied rule as
+vet\-rule\-config\-dir\-script when a line of the rule's text runs an
+interpreter on a script inside an assistant or IDE configuration directory,
+whether the command is in a code span, in a fenced block or in plain text. A
+script in the hooks or scripts subdirectory of a configuration directory is
+not reported, as for a hook. The finding names the line and shows the matched
+code span, or the whole line when the command is in a fenced block or in plain
+text, and vet reports at most 16 findings for one rule file. Vet does not
+report a rule that is not always applied, a plain .md file or the legacy
+\&.cursorrules file, and it reports no rule for being always applied. A link of
+any kind under the rules directory, whether to a folder, a rule file, another
+file or nothing, is a coverage gap and is not followed. A subfolder below the
+third level, more than 512 rule files and more than 4 MiB of rule files are
+each a coverage gap. Assess opens the same files in the working directory's
+project and in every project Claude Code records, and reports nothing from
+them.
+.TP
+\fB./.vscode/tasks.json\fR
+A workspace's VS Code tasks, read by vet directly under each project directory
+it visits, as .vscode/settings.json is; \-\-project\-only reads it too. Vet
+reads only a task whose runOptions.runOn is folderOpen, compared without case,
+and the tasks that task reaches through dependsOn labels. It reports such a
+task as vet\-task\-config\-dir\-script when its command runs an interpreter on
+a script inside an assistant or IDE configuration directory. The command is
+the task's command and args; a task that inherits its command from the top
+level takes the top\-level args before its own, and a task that has no command
+of its own inherits none when it declares dependsOn or when its type is
+neither shell nor process, as in VS Code. Vet reads the windows, linux and osx
+overrides and the file's top\-level defaults each as their own variant,
+options.cwd as the starting directory, and ${workspaceFolder},
+${workspaceRoot} and ${cwd} as the project root. It reports such a task as
+vet\-command\-non\-script\-file when its command runs an interpreter on a file
+whose extension is not a script type for that interpreter, such as a font
+file; vet reads no size for a task, and a command nested more than four levels
+deep is a coverage gap. Vet does not report a folder\-open task that runs
+anything else, and it reports no task for running when the folder opens. A
+task with no command of its own, such as an npm or typescript task, has
+nothing to judge. A file that is not JSON after comments and trailing commas
+are removed is a coverage gap, and so is a file whose commands and working
+directories add up to more than 4 MiB. Assess opens the file in the same
+projects and reports nothing from it.
+.TP
+\fB./.copilot/mcp\-config.json\fR
+The Copilot CLI's project MCP server definitions in the project .copilot
+directory, which the Copilot CLI loads in a trusted workspace from version
+1.0.129. Read by vet at the working directory, the git top and, in a linked
+worktree, the main checkout whatever the folder\-trust state, and reported
+apart from ~/.copilot/mcp\-config.json and ./.github/mcp.json. Vet reads the
+file as it reads ~/.copilot/mcp\-config.json: servers under a top\-level
+mcpServers object, at locators that start mcpServers.<name>, and permission
+grants anywhere in the file, with comments and trailing commas accepted as the
+Copilot CLI accepts them. Servers under the other container keys vet
+recognises in that file, mcp_servers and servers, are read too; a bare\-shape
+file, where each top\-level key is a server name, is counted as read and
+yields no server. When the working directory is the home directory, the file
+is ~/.copilot/mcp\-config.json and is read once, or not at all when vet skips
+that file as Microsoft Scout residue (a ~/.scout directory, no COPILOT_HOME,
+and no Copilot CLI session\-state directory, hooks directory or data.db).
+Assess reads it in the working directory's project and in every project Claude
+Code records.
+.TP
+\fB~/.gemini/config/mcp_config.json\fR
+The Antigravity CLI's global MCP server definitions, which the Antigravity IDE
+also reads. Read by vet and attributed to antigravity: servers under a
+top\-level mcpServers object, at locators that start mcpServers.<name>, with a
+remote server's url or legacy serverUrl, its headers, and a local server's
+command, args and env. Comments and trailing commas are accepted, as the
+Antigravity CLI accepts them. GEMINI_CLI_HOME does not move this file. Plugin
+copies under ~/.gemini/config/plugins/ and the IDE files under
+~/.gemini/antigravity/ and ~/.gemini/antigravity\-ide/ are not read.
+.TP
+\fB./.agents/mcp_config.json\fR
+Antigravity's workspace MCP server definitions, in the same shape as
+~/.gemini/config/mcp_config.json. Read by vet at the working directory, the
+git top and, in a linked worktree, the main checkout whatever the
+workspace\-trust state, because the file is on disk before the developer
+decides whether to trust the workspace, and reported apart from the global
+file. Assess reads it in the working directory's project and in every project
+Claude Code records.
 .SH "SEE ALSO"
 skarn(1)
 .SH COPYRIGHT

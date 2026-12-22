@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "invalid_request_error",
+    "message": "The page cursor has expired. Restart the walk without a page parameter; results will reflect the current retention boundary."
+  }
+}

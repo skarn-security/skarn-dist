@@ -1,0 +1,13 @@
+{
+  "type": "compliance_local_session",
+  "id": "clls_01HZ0000000000000COWORK1",
+  "organization_uuid": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+  "workspace_id": "wrkspc_01HZ0000000000000000WSA1",
+  "user": {
+    "id": "user_01HZ0000000000000000USERA",
+    "email_address": "engineer@example.com"
+  },
+  "product_surface": "cowork",
+  "created_at": "2026-07-09T14:00:00Z",
+  "updated_at": "2026-07-09T14:05:00Z"
+}

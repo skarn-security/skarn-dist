@@ -1,0 +1,125 @@
+{
+ "schemaVersion": 4,
+ "org": "Halite Group (fixture)",
+ "generatedAt": "__GENERATED_AT__",
+ "staleAfterDays": 7,
+ "coverage": {
+  "expected": 3,
+  "reported": 2,
+  "missing": [
+   "vito.arnell"
+  ]
+ },
+ "machines": [
+  {
+   "identity": "petra.kalan",
+   "host": "petra-mbp",
+   "org": "Halite Group (fixture)",
+   "unit": "engineering",
+   "scopeDeclared": [
+    "feldspar-api",
+    "gabbro-console"
+   ],
+   "riskScore": 61,
+   "severity": {
+    "critical": 1,
+    "high": 2,
+    "medium": 0,
+    "low": 3
+   },
+   "findings": 6,
+   "chains": 1,
+   "crossSessionChains": 0,
+   "lastScan": "2026-07-31T07:45:00Z",
+   "guardMode": "audit",
+   "topExposure": {
+    "rule": "aws-secret-access-key",
+    "severity": "critical",
+    "secret": "w****EY",
+    "project": "feldspar-api"
+   },
+   "sessions": 9,
+   "tools": [
+    "claude",
+    "codex"
+   ],
+   "projects": [
+    "feldspar-api",
+    "gabbro-console"
+   ],
+   "lastActivity": "2026-07-30T18:02:11Z",
+   "weekly": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    1,
+    0,
+    3
+   ]
+  },
+  {
+   "identity": "sanjin.oreb",
+   "host": "sanjin-thinkpad",
+   "org": "Halite Group (fixture)",
+   "scopeDeclared": [
+    "/srv/clients/halite"
+   ],
+   "riskScore": 0,
+   "severity": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0
+   },
+   "findings": 0,
+   "chains": 0,
+   "crossSessionChains": 0,
+   "lastScan": "2026-07-31T07:50:00Z",
+   "guardMode": "enforce",
+   "sessions": 4,
+   "tools": [
+    "claude",
+    "cursor"
+   ],
+   "projects": [
+    "pumice-docs",
+    "tuff-pipeline"
+   ],
+   "lastActivity": "2026-07-30T16:31:04Z",
+   "weekly": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "auditorView": {
+  "sarif": {
+   "findings": 6,
+   "chains": 1
+  }
+ }
+}

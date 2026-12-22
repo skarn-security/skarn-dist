@@ -1,0 +1,310 @@
+.TH "SKARN-COLLECT" "1" "2026-12-07" "skarn-collect 1.1.0" "Skarn Manual"
+.SH NAME
+skarn\-collect \- receive fleet drops from enrolled machines into one spool
+.SH SYNOPSIS
+.nf
+\fBskarn\-collect\fR \fBinit\fR \fB\-\-spool\fR \fIdir\fR \fB\-\-org\fR \fIname\fR
+\fBskarn\-collect\fR \fBtoken\fR \fB\-\-identity\fR \fIid\fR (\-\-projects \fIa,b\fR [\-\-allow\-unscoped] | \fB\-\-allow\-unscoped)\fR
+\fBskarn\-collect\fR \fBrevoke\fR \fB\-\-identity\fR \fIid\fR [\-\-purge]
+\fBskarn\-collect\fR \fBserve\fR [options]
+\fBskarn\-collect\fR \fBroster\fR \fB\-o\fR \fIfile\fR
+\fBskarn\-collect\fR \fBstatus\fR [\-\-stale\-after\-days <n>]
+\fBskarn\-collect\fR \fBrotate\fR [\-\-window\-days \fIn\fR | \fB\-\-retire\-previous]\fR
+skarn\-collect \fB\-\-version\fR
+skarn\-collect \fB\-\-help\fR
+skarn\-collect \fIcommand\fR \fB\-\-help\fR
+.fi
+.SH DESCRIPTION
+skarn\-collect receives the drops that skarn check \-\-drop writes on each
+enrolled machine and stores them in one spool directory that skarn fleet
+aggregate reads unchanged. Each machine runs skarn\-send, which signs every
+request with its own key and encrypts every drop to the collector's key unless
+serve runs with \-\-allow\-plaintext. The collector checks each drop with the
+same validation skarn fleet aggregate runs, stores it once, and answers with a
+signed receipt.
+.PP
+Every verb needs an Enterprise license. With no usable license a verb exits 7;
+with a license that does not include Enterprise it exits 5. Both refusals
+happen before the collector opens its state or a socket. The \-\-help and
+\-\-version options need no license.
+.PP
+The collector keeps its keys, invites, bindings, the record of stored runs,
+quota counters and a bounded refusal log in one SQLite database in the state
+directory. The state directory must be owned by the account running the
+collector or root, readable and writable by its owner only (0700), and its
+files 0600; on Windows, init gives the state and spool directories an access
+list that admits only the account running it, which their files inherit, and
+the collector refuses a directory owned by any account but that one, SYSTEM or
+Administrators. The collector refuses to open a wider directory or database
+file. The spool directory, set once by init, must be absolute and private to
+the same account.
+.PP
+skarn\-collect never deletes a stored drop except under revoke \-\-purge.
+Pruning old drops is the operator's job; the record of stored runs remembers a
+pruned run, so a machine that sends it again gets the answer that it is
+already stored and the file is not restored.
+.SH COMMANDS
+.TP
+\fBinit\fR \fB\-\-spool\fR \fIdir\fR \fB\-\-org\fR \fIname\fR
+Create the collector's state, key set and spool.
+.TP
+\fBtoken\fR \fB\-\-identity\fR \fIid\fR (\-\-projects \fIa,b\fR [\-\-allow\-unscoped] | \fB\-\-allow\-unscoped)\fR
+Issue a single\-use invite for one identity.
+.TP
+\fBrevoke\fR \fB\-\-identity\fR \fIid\fR [\-\-purge]
+Revoke an identity's bindings and cancel its invites.
+.TP
+\fBserve\fR [options]
+Run the listener that receives drops.
+.TP
+\fBroster\fR \fB\-o\fR \fIfile\fR
+Write a roster for skarn fleet aggregate.
+.TP
+\fBstatus\fR [\-\-stale\-after\-days <n>]
+List machines that went silent and invites never redeemed.
+.TP
+\fBrotate\fR [\-\-window\-days \fIn\fR | \fB\-\-retire\-previous]\fR
+Rotate the collector's key set, or retire every earlier one at once.
+.SH OPTIONS
+.SS "Top-level options"
+.TP
+\fB\-\-version\fR
+Print the version and exit.
+.SS "Options for every command"
+.TP
+\fB\-\-state\-dir\fR \fIdir\fR
+The collector's state directory. Default: $XDG_STATE_HOME/skarn\-collect when
+it is absolute, else ~/.local/state/skarn\-collect; ~/Library/Application
+Support/skarn\-collect on macOS; %LOCALAPPDATA%\eskarn\-collect on Windows.
+.SS "Init options"
+See \fBskarn\-collect\-init\fR(1).
+.TP
+\fB\-\-spool\fR \fIdir\fR
+The spool directory that receives one subdirectory per identity. It must be an
+absolute path private to this account; skarn fleet aggregate reads it.
+.TP
+\fB\-\-org\fR \fIname\fR
+The organization name every stored drop must carry, as skarn check \-\-drop
+writes it.
+.SS "Token options"
+See \fBskarn\-collect\-token\fR(1).
+.TP
+\fB\-\-identity\fR \fIid\fR
+The roster identity the invite enrols, as the machine's drops carry it.
+.TP
+\fB\-\-projects\fR \fIa,b\fR
+A comma\-separated list of the project names the machine's drops may resolve.
+Without it, the binding is not restricted by project.
+.TP
+\fB\-\-allow\-unscoped\fR
+Accept drops that declare no project scope. Give \-\-projects,
+\-\-allow\-unscoped, or both.
+.TP
+\fB\-\-ttl\-seconds\fR \fIn\fR
+How long the invite can be redeemed, in seconds; at most 90 days. The default
+is 259200.
+.SS "Revoke options"
+See \fBskarn\-collect\-revoke\fR(1).
+.TP
+\fB\-\-identity\fR \fIid\fR
+The identity whose bindings and invites are revoked.
+.TP
+\fB\-\-purge\fR
+Also remove the identity's files from the spool, temporary files first, under
+an exclusive lock and a recorded intent that the next serve completes if the
+purge stops. The record of each removed run stays as pruned.
+.SS "Serve options"
+See \fBskarn\-collect\-serve\fR(1).
+.TP
+\fB\-\-bind\fR \fIaddress\fR
+The IP address to listen on. Keep the default and put a TLS\-terminating
+reverse proxy in front unless the host is only reachable from a network you
+trust. The default is 127.0.0.1.
+.TP
+\fB\-\-port\fR \fIn\fR
+The TCP port to listen on; 0 picks a free port. The default is 8470.
+.TP
+\fB\-\-port\-file\fR \fIfile\fR
+Write the port the listener bound to this file, for supervisors and scripts
+that start serve on port 0. serve removes the file when it stops on its own or
+on an error; a signal that ends serve leaves the file for the supervisor to
+remove. If the file cannot be written, serve stops with exit 1; if serve
+cannot remove it when it stops, serve says so on standard error and exits 1.
+.TP
+\fB\-\-allow\-plaintext\fR
+Accept drops sent without encryption, and say so in every enrol answer. Turn
+it on only when the TLS proxy is inside your trust boundary. Enrolment and key
+changes stay encrypted.
+.TP
+\fB\-\-quota\-drops\fR \fIn\fR
+How many new drops one binding may store in any 24 hours. A drop over the
+quota gets a signed refusal that is not permanent, so the machine keeps it
+queued. The default is 24.
+.TP
+\fB\-\-quota\-bytes\fR \fIn\fR
+How many bytes of drops, as sent and padded, one binding may store in any 24
+hours, whether a drop is encrypted or plaintext. The default is 33554432.
+.TP
+\fB\-\-max\-first\-age\-days\fR \fIn\fR
+Refuse, permanently, a run the collector has never seen whose generatedAt is
+older than this many days. A run already stored answers that it is stored
+whatever its age. The default is 14.
+.TP
+\fB\-\-trusted\-proxy\fR \fIcidr\fR
+An address or CIDR range of a reverse proxy whose X\-Forwarded\-For header
+names the source address for the per\-source rate limit. Repeat for several;
+the source is then the rightmost forwarded address that is not itself a
+trusted proxy. An IPv6 range shorter than /96 does not cover IPv4 peers. By
+default no proxy is trusted and the socket peer is the source.
+.SS "Roster options"
+See \fBskarn\-collect\-roster\fR(1).
+.TP
+\fB\-o\fR, \fB\-\-output\fR \fIfile\fR
+The roster file to write, replaced atomically with mode 0600.
+.SS "Status options"
+See \fBskarn\-collect\-status\fR(1).
+.TP
+\fB\-\-stale\-after\-days\fR \fIn\fR
+How many days without a stored drop make an active machine silent. The default
+is 7.
+.SS "Rotate options"
+See \fBskarn\-collect\-rotate\fR(1).
+.TP
+\fB\-\-window\-days\fR \fIn\fR
+How many days the previous key set stays accepted after the rotation; at most
+3650. The default is 30.
+.TP
+\fB\-\-retire\-previous\fR
+Ends the window of every earlier key set at once and revokes every active
+enrolment in the same step: no request read after it is accepted under an
+earlier key set, a drop or key change already being received is refused with
+an unsigned collector_differs and nothing is stored or changed, an enrolment
+already being received gets the same unsigned refusal and its identity is in
+the printed list, and GET /v1/collector serves the new key set with no
+rotation record, so no machine can follow a chain to it. The new key set
+becomes the lowest one accepted, so an earlier key set stays refused even if
+the clock is later set back, and a later routine rotation is not held back by
+the windows it ended. It skips both window checks of a routine rotation and
+cannot be combined with \-\-window\-days. Open invites name a retired key set,
+so it cancels them. It prints each identity whose enrolment it revoked and
+each identity whose open invite it cancelled; these are the machines to invite
+again, so save that list, because the cancelled invites are not shown again.
+status lists each identity whose enrolment it revoked as revoked until that
+machine enrols again; an identity whose only open invite was cancelled is not
+listed by status at all and appears only in this command's output, which the
+operator saves. Until a machine enrols again, each send it makes is refused
+with an unsigned collector_differs and its drops stay queued; once it enrols
+under the new key set, it sends them again. Retiring protects the collector
+side only: a machine still pinned to a leaked signing key must enrol again.
+.SH "EXIT STATUS"
+.TP
+\fB0\fR
+Done.
+.TP
+\fB1\fR
+The verb failed: the state could not be opened or written, a name was refused,
+serve stopped on an error, or serve could not write the refusal counts of its
+last minute or remove its port file when it stopped. The message names the
+cause.
+.TP
+\fB2\fR
+Usage error: an unknown command or option, or a missing value.
+.TP
+\fB5\fR
+The installed license does not include Enterprise.
+.TP
+\fB7\fR
+No usable registered license.
+.SH ENVIRONMENT
+.TP
+\fBSKARN_LICENSE\fR
+A license token, read as skarn reads it.
+.TP
+\fBSKARN_LICENSE_FILE\fR
+A path to a license file, read as skarn reads it.
+.TP
+\fBXDG_STATE_HOME, HOME, LOCALAPPDATA\fR
+Locate the default state directory; a value that is not an absolute path is
+ignored.
+.SH FILES
+.TP
+\fB<state\-dir>/collector.db\fR
+See \fBskarn\-collect\-init\fR(1), \fBskarn\-collect\-token\fR(1),
+\fBskarn\-collect\-revoke\fR(1), \fBskarn\-collect\-serve\fR(1),
+\fBskarn\-collect\-roster\fR(1), \fBskarn\-collect\-status\fR(1),
+\fBskarn\-collect\-rotate\fR(1).
+.TP
+\fB<spool>/.receiver.lock, <spool>/.spool.lock, <state\-dir>/init.lock\fR
+See \fBskarn\-collect\-init\fR(1), \fBskarn\-collect\-token\fR(1),
+\fBskarn\-collect\-serve\fR(1), \fBskarn\-collect\-revoke\fR(1).
+.TP
+\fB<spool>/.skarn\-collect\fR
+See \fBskarn\-collect\-init\fR(1), \fBskarn\-collect\-token\fR(1),
+\fBskarn\-collect\-revoke\fR(1), \fBskarn\-collect\-serve\fR(1),
+\fBskarn\-collect\-roster\fR(1), \fBskarn\-collect\-status\fR(1),
+\fBskarn\-collect\-rotate\fR(1).
+.TP
+\fB<spool>/<identity>/<run>.json\fR
+See \fBskarn\-collect\-serve\fR(1), \fBskarn\-collect\-revoke\fR(1).
+.SH EXAMPLES
+Create the collector's state and its first key set.
+.RS 4
+.EX
+skarn\-collect init \-\-spool /srv/skarn/spool \-\-org 'Halite Group'
+.EE
+.RE
+.PP
+Issue an invite for one machine, restricted to two projects.
+.RS 4
+.EX
+skarn\-collect token \-\-identity petra@halite.example \-\-projects feldspar\-api,gabbro\-console
+.EE
+.RE
+.PP
+Run the listener on 127.0.0.1:8470 behind a TLS\-terminating reverse proxy.
+.RS 4
+.EX
+skarn\-collect serve \-\-port 8470
+.EE
+.RE
+.PP
+Write the roster and fold the spool into an aggregate.
+.RS 4
+.EX
+skarn\-collect roster \-o roster.json && skarn fleet aggregate /srv/skarn/spool \-o aggregate.json \-\-roster roster.json
+.EE
+.RE
+.SH SECURITY
+skarn\-collect listens on plain HTTP and binds 127.0.0.1 by default; terminate
+TLS in front of it. A drop's authenticity does not depend on the proxy: every
+enrolment, drop and key change request is signed by the machine's key, so a
+proxy can drop a request and cannot forge one. GET /v1/collector is unsigned
+and serves only the collector's public keys and rotation records, which a
+machine checks against its invite or the key set it already pinned. Every drop
+body is encrypted to the collector's key, so the proxy cannot read it, unless
+serve runs with \-\-allow\-plaintext; then drop bodies travel unencrypted and
+the proxy can read them.
+.PP
+Before it authenticates a request, the listener reads at most the request head
+and the frame head, or a whole enrolment request of fixed size, and bounds
+connections, time and requests per source. It answers every request it cannot
+authenticate with the same empty 400 and records only a fixed reason code. It
+never logs or answers with a value from a drop: a refused drop gets a signed
+refusal that carries a fixed reason and, for a validation failure, a stage and
+a field code.
+.PP
+skarn\-collect makes no outbound connection. It has no route that lists, reads
+or deletes a stored drop.
+.SH "SEE ALSO"
+skarn\-collect\-init(1), skarn\-collect\-token(1), skarn\-collect\-revoke(1),
+skarn\-collect\-serve(1), skarn\-collect\-roster(1),
+skarn\-collect\-status(1), skarn\-collect\-rotate(1), skarn\-send(1),
+skarn(1), https://getskarn.com
+.SH AUTHOR
+Skarn is developed by the Skarn project. See https://getskarn.com.
+.SH "REPORTING BUGS"
+Report issues at https://getskarn.com.
+.SH COPYRIGHT
+Copyright (c) 2026 Skarn Software OÜ. All rights reserved. Skarn is
+proprietary software; see the LICENSE distributed with the binary and
+https://getskarn.com.

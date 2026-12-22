@@ -1,4 +1,4 @@
-.TH "SKARN-CHECK" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
+.TH "SKARN-CHECK" "1" "2026-06-23" "skarn 1.1.0" "Skarn Manual"
 .SH NAME
 skarn\-check \- Scan AI sessions for leaked credentials and attack patterns
 .SH SYNOPSIS
@@ -830,10 +830,12 @@ client's, and it happens only when you configure the server.
 .PP
 skarn vet reads the AI assistant configuration files listed under FILES
 read\-only: it opens each one for reading, never writes, rewrites, or removes
-one, and makes no network call. It reports what it finds and leaves every
-decision about the configuration to you. \-\-offline is accepted for parity
-and changes nothing. skarn assess reads the same files the same way for its
-saved permission rules section.
+one, and makes no network call. For a hook in a project's Claude Code or
+Gemini CLI settings, vet also reads the size of the project file the hook
+command runs; it reads none of that file's content and follows no link to it.
+It reports what it finds and leaves every decision about the configuration to
+you. \-\-offline is accepted for parity and changes nothing. skarn assess
+reads the same files the same way for its saved permission rules section.
 .PP
 skarn mcp reads the same session stores as assess and the same configuration
 files as vet, read\-only and with no network call, and answers only the AI

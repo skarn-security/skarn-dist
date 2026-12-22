@@ -1,0 +1,37 @@
+.TH "SKARN-SEND-STATUS" "1" "2026-12-07" "skarn-send 1.1.0" "Skarn Manual"
+.SH NAME
+skarn\-send\-status \- Show enrolment, the last receipt and the queued drops
+.SH SYNOPSIS
+\fBskarn\-send\fR \fBstatus\fR [\-\-drop\-dir <dir>]
+.SH DESCRIPTION
+Show enrolment, the last receipt and the queued drops.
+.PP
+Prints the enrolled identity, the organization, the collector's fingerprint,
+the number of queued drops and the last verified receipt. It takes no lock,
+sends nothing and reads no key.
+.SH OPTIONS
+.TP
+\fB\-\-drop\-dir\fR \fIdir\fR
+The directory skarn check \-\-drop writes into. The sender reads only the
+subdirectory named for its own identity. Default: the drops directory inside
+the state directory.
+.TP
+\fB\-\-state\-dir\fR \fIdir\fR
+The sender's state directory, created 0700. Default:
+$XDG_STATE_HOME/skarn\-send when it is absolute, else
+~/.local/state/skarn\-send; ~/Library/Application Support/skarn\-send on
+macOS; %LOCALAPPDATA%\eskarn\-send on Windows.
+.SH FILES
+.TP
+\fB<state\-dir>/state\fR
+The enrolment and the record of sent runs, mode 0600, replaced atomically.
+.TP
+\fB<drop\-dir>/<identity>/<run>.json\fR
+The queued drops. The sender reads regular files only, follows no link and
+deletes nothing.
+.SH "SEE ALSO"
+skarn\-send(1)
+.SH COPYRIGHT
+Copyright (c) 2026 Skarn Software OÜ. All rights reserved. Skarn is
+proprietary software; see the LICENSE distributed with the binary and
+https://getskarn.com.

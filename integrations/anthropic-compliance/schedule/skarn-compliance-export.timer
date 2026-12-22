@@ -1,0 +1,11 @@
+[Unit]
+Description=Skarn compliance export, once a day
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=1800
+Persistent=true
+Unit=skarn-compliance-export.service
+
+[Install]
+WantedBy=timers.target

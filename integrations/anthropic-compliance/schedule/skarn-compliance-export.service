@@ -1,0 +1,10 @@
+[Unit]
+Description=Skarn compliance export
+Documentation=https://getskarn.com/manual/
+
+[Service]
+Type=oneshot
+LoadCredential=anthropic-compliance-access-key:__CREDENTIAL_SOURCE__
+TimeoutStartSec=6h
+Nice=10
+ExecStart="__WRAPPER_PATH__" --out "__EXPORT_ROOT__"

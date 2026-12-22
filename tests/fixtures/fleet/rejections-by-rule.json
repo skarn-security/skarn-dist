@@ -1,0 +1,1700 @@
+{
+ "note": "Each case edits one fixture drop so that it breaks one rule the cases in rejections.json do not reach, and records what fleet aggregate printed for a spool holding only that drop. The diag strings were captured from the aggregator before its rejections carried a stage and a code.",
+ "cases": [
+  {
+   "name": "schema-version-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"schemaVersion\": 3,\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'schemaVersion'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "run-id-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"runId\": \"7f3c2a1e-9b4d-4c8a-8e2f-5a6b7c8d9e0f\",\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'runId'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "generated-at-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"generatedAt\": \"2026-07-31T07:45:00Z\",\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'generatedAt'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "skarn-version-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"skarnVersion\": \"0.17.0\",\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'skarnVersion'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "identity-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"identity\": \"petra.kalan\",\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected drop.json: drop lacks required field 'identity'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "org-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"org\": \"Halite Group (fixture)\",\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'org'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "window-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"window\": 24,\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'window'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"scope\": {\"projects\": [\"feldspar-api\", \"gabbro-console\"], \"resolved\": [\"feldspar-api\", \"gabbro-console\"]},\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'scope'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "risk-score-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"riskScore\": 61,\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'riskScore'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0, \"low\": 3},\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'severity'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "findings-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"findings\": 6,\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'findings'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "chains-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"chains\": 1,\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'chains'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "cross-session-chains-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"crossSessionChains\": 0,\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'crossSessionChains'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "sessions-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"sessions\": 9,\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'sessions'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "tools-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"tools\": [\"claude\", \"codex\"],\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'tools'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "weekly-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"weekly\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 3],\n",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'weekly'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "reserved-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     ",\n \"reserved\": {\"egress\": []}",
+     ""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): drop lacks required field 'reserved'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "schema-version-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"schemaVersion\": 3,",
+     " \"schemaVersion\": -1,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): schemaVersion is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "run-id-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"runId\": \"7f3c2a1e-9b4d-4c8a-8e2f-5a6b7c8d9e0f\",",
+     " \"runId\": 7,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): runId must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "generated-at-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"generatedAt\": \"2026-07-31T07:45:00Z\",",
+     " \"generatedAt\": 1785484800,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): generatedAt must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "skarn-version-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"skarnVersion\": \"0.17.0\",",
+     " \"skarnVersion\": 17,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): skarnVersion must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "skarn-version-empty",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"skarnVersion\": \"0.17.0\",",
+     " \"skarnVersion\": \"\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): skarnVersion must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "identity-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"identity\": \"petra.kalan\",",
+     " \"identity\": 7,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected drop.json: identity must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "org-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"org\": \"Halite Group (fixture)\",",
+     " \"org\": 7,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): org must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "org-empty",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"org\": \"Halite Group (fixture)\",",
+     " \"org\": \"\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): org must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "unit-empty",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"unit\": \"engineering\",",
+     " \"unit\": \"\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): unit must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "host-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"host\": \"petra-mbp\",",
+     " \"host\": 7,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): host must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "host-empty",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"host\": \"petra-mbp\",",
+     " \"host\": \"\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): host must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "window-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"window\": 24,",
+     " \"window\": \"24\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): window must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "window-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"window\": 24,",
+     " \"window\": -1,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): window is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-not-an-object",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"scope\": {\"projects\": [\"feldspar-api\", \"gabbro-console\"], \"resolved\": [\"feldspar-api\", \"gabbro-console\"]}",
+     "\"scope\": []"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope must be an object\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-unknown-field",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"scope\": {\"projects\": [\"feldspar-api\", \"gabbro-console\"], \"resolved\": [\"feldspar-api\", \"gabbro-console\"]}",
+     "\"scope\": {\"projects\": [\"feldspar-api\", \"gabbro-console\"], \"resolved\": [\"feldspar-api\", \"gabbro-console\"], \"ignored\": []}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope carries unknown field 'ignored'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-projects-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"scope\": {\"projects\": [\"feldspar-api\", \"gabbro-console\"], \"resolved\": [\"feldspar-api\", \"gabbro-console\"]}",
+     "\"scope\": {\"resolved\": [\"feldspar-api\", \"gabbro-console\"]}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope lacks required field 'projects'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-resolved-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"scope\": {\"projects\": [\"feldspar-api\", \"gabbro-console\"], \"resolved\": [\"feldspar-api\", \"gabbro-console\"]}",
+     "\"scope\": {\"projects\": [\"feldspar-api\", \"gabbro-console\"]}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope lacks required field 'resolved'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-projects-not-a-list",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"projects\": [\"feldspar-api\", \"gabbro-console\"]",
+     "\"projects\": \"feldspar-api\""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope.projects must be an array\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-projects-item-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"projects\": [\"feldspar-api\", \"gabbro-console\"]",
+     "\"projects\": [\"feldspar-api\", 7]"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope.projects[1] must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-projects-item-empty",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"projects\": [\"feldspar-api\", \"gabbro-console\"]",
+     "\"projects\": [\"feldspar-api\", \"\"]"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope.projects[1] must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-resolved-not-a-list",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"resolved\": [\"feldspar-api\", \"gabbro-console\"]",
+     "\"resolved\": \"feldspar-api\""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope.resolved must be an array\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-resolved-item-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"resolved\": [\"feldspar-api\", \"gabbro-console\"]",
+     "\"resolved\": [\"feldspar-api\", 7]"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope.resolved[1] must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "scope-resolved-item-empty",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"resolved\": [\"feldspar-api\", \"gabbro-console\"]",
+     "\"resolved\": [\"feldspar-api\", \"\"]"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): scope.resolved[1] must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "risk-score-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"riskScore\": 61,",
+     " \"riskScore\": \"61\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): riskScore must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-not-an-object",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0, \"low\": 3}",
+     "\"severity\": 6"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity must be an object\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-unknown-field",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0, \"low\": 3}",
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0, \"low\": 3, \"info\": 0}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity carries unknown field 'info'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-critical-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0, \"low\": 3}",
+     "\"severity\": {\"high\": 2, \"medium\": 0, \"low\": 3}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity lacks required field 'critical'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-critical-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"critical\": 1",
+     "\"critical\": \"1\""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity.critical must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-critical-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"critical\": 1",
+     "\"critical\": -1"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity.critical is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-high-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0, \"low\": 3}",
+     "\"severity\": {\"critical\": 1, \"medium\": 0, \"low\": 3}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity lacks required field 'high'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-high-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"high\": 2",
+     "\"high\": \"1\""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity.high must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-medium-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0, \"low\": 3}",
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"low\": 3}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity lacks required field 'medium'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-medium-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"medium\": 0",
+     "\"medium\": \"1\""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity.medium must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-medium-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"medium\": 0",
+     "\"medium\": -1"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity.medium is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-low-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0, \"low\": 3}",
+     "\"severity\": {\"critical\": 1, \"high\": 2, \"medium\": 0}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity lacks required field 'low'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-low-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"low\": 3",
+     "\"low\": \"1\""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity.low must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "severity-low-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"low\": 3",
+     "\"low\": -1"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): severity.low is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "chains-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"chains\": 1,",
+     " \"chains\": \"1\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): chains must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "chains-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"chains\": 1,",
+     " \"chains\": -1,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): chains is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "cross-session-chains-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"crossSessionChains\": 0,",
+     " \"crossSessionChains\": \"1\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): crossSessionChains must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "cross-session-chains-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"crossSessionChains\": 0,",
+     " \"crossSessionChains\": -1,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): crossSessionChains is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "sessions-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"sessions\": 9,",
+     " \"sessions\": \"1\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): sessions must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "sessions-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"sessions\": 9,",
+     " \"sessions\": -1,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): sessions is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "findings-beyond-64-bits",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"findings\": 6,",
+     " \"findings\": 99999999999999999999,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): findings is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "findings-exponent-beyond-a-float",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"findings\": 6,",
+     " \"findings\": 1e999,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): findings must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "tools-not-a-list",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"tools\": [\"claude\", \"codex\"],",
+     " \"tools\": \"claude\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): tools must be an array\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "tools-item-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"tools\": [\"claude\", \"codex\"],",
+     " \"tools\": [\"claude\", 7],"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): tools[1] must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "tools-item-empty",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"tools\": [\"claude\", \"codex\"],",
+     " \"tools\": [\"claude\", \"\"],"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): tools[1] must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-activity-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"lastActivity\": \"2026-07-30T18:02:11Z\",",
+     " \"lastActivity\": 7,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastActivity must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "weekly-item-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"weekly\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 3],",
+     " \"weekly\": [0, \"1\"],"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): weekly[1] must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "weekly-item-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"weekly\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 3],",
+     " \"weekly\": [0, -1],"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): weekly[1] is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "compliance-withheld-string",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"guardMode\": \"audit\",",
+     " \"guardMode\": \"audit\",\n \"complianceWithheld\": \"2\","
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): complianceWithheld must be an unsigned integer\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "compliance-withheld-negative",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"guardMode\": \"audit\",",
+     " \"guardMode\": \"audit\",\n \"complianceWithheld\": -1,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): complianceWithheld is out of range (0..4294967295)\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "guard-mode-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     " \"guardMode\": \"audit\",",
+     " \"guardMode\": 1,"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): guardMode must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-not-an-object",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": \"w****EY\""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure must be an object\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-unknown-field",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\", \"session\": \"s1\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure carries unknown field 'session'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-rule-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure lacks required field 'rule'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-rule-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": 7, \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure.rule must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-severity-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure lacks required field 'severity'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-severity-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": 7, \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure.severity must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-secret-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"project\": \"feldspar-api\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure lacks required field 'secret'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-secret-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": 7, \"project\": \"feldspar-api\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure.secret must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-project-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure lacks required field 'project'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-project-number",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": 7}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure.project must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-rule-empty",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure.rule must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "top-exposure-severity-unknown",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"critical\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}",
+     "\"topExposure\": {\"rule\": \"aws-secret-access-key\", \"severity\": \"urgent\", \"secret\": \"w****EY\", \"project\": \"feldspar-api\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): topExposure.severity 'urgent' is not one of low, medium, high, critical\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-not-an-object",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": \"denied\""
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny must be an object\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-unknown-field",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\", \"cwd\": \"/srv/app\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny carries a field outside its schema; the name is withheld\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-missing-at",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny lacks required field 'at'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-missing-agent",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny lacks required field 'agent'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-missing-event",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny lacks required field 'event'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-missing-rule",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny lacks required field 'rule'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-missing-severity",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny lacks required field 'severity'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-missing-project",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny lacks required field 'project'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-at-number",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": 7, \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.at must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-agent-number",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": 7, \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.agent must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-event-number",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": 7, \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.event must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-tool-number",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": 7, \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.tool must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-rule-number",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": 7, \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.rule must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-severity-number",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": 7, \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.severity must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-project-number",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": 7, \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.project must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-preview-number",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": 7}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.preview must be a string\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-at-empty",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.at must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-agent-empty",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.agent must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-event-empty",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.event must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-tool-empty",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.tool must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-rule-empty",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.rule must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-severity-empty",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.severity must not be empty\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-at-report-stamp",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31 07:35:00\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.at fails the guard evidence screen; the value is withheld\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-tool-with-separator",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write/Edit\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.tool fails the guard evidence screen; the value is withheld\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-rule-with-space",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.rule fails the guard evidence screen; the value is withheld\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-severity-unknown",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"urgent\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.severity fails the guard evidence screen; the value is withheld\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "last-deny-project-control-byte",
+   "base": "drops-guard/petra.kalan/1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar-api\", \"preview\": \"g****9f\"}",
+     "\"lastDeny\": {\"at\": \"2026-07-31T07:35:00Z\", \"agent\": \"claude\", \"event\": \"PreToolUse\", \"tool\": \"Write\", \"rule\": \"github-personal-access-token\", \"severity\": \"high\", \"project\": \"feldspar\\u0007api\", \"preview\": \"g****9f\"}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): lastDeny.project fails the guard evidence screen; the value is withheld\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "reserved-not-an-object",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"reserved\": {\"egress\": []}",
+     "\"reserved\": []"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): reserved must be an object\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "reserved-unknown-field",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"reserved\": {\"egress\": []}",
+     "\"reserved\": {\"egress\": [], \"ingress\": []}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): reserved carries unknown field 'ingress'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  },
+  {
+   "name": "reserved-egress-missing",
+   "base": "drops-clean/petra-kalan.json",
+   "pad": 0,
+   "edits": [
+    [
+     "\"reserved\": {\"egress\": []}",
+     "\"reserved\": {}"
+    ]
+   ],
+   "hex_edits": [],
+   "roster": false,
+   "replace_all": null,
+   "diag": "aggregate: rejected petra.kalan (drop.json): reserved lacks required field 'egress'\naggregate: 1 drop(s) rejected; no aggregate written\n"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "scenario": "rate-limited",
+  "auth_header": "x-api-key",
+  "matching": "Routes are tried in array order. A route matches when the method and the path are equal and every key in its query object matches the request query string, where null means the parameter must be absent and a string must be equal. A matched route whose once flag is true is spent and cannot match again. A request matching no route is answered by the route named in fallback.",
+  "fallback": "not-found",
+  "canonical_walk": {
+    "clls_01HZ000000000000000CLEAN": [
+      "messages-clean-p1"
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "files_written": 1,
+    "complete": true,
+    "errors": 0,
+    "watermark_advanced": true,
+    "messages_requests": {
+      "clls_01HZ000000000000000CLEAN": 2
+    }
+  },
+  "routes": [
+    {
+      "name": "list-page-1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {
+        "page": null,
+        "limit": "500"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000040"
+      },
+      "body_file": "list-page-1.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-clean",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CLEAN",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000041"
+      },
+      "body_file": "session-clean.json",
+      "once": false
+    },
+    {
+      "name": "error-429",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CLEAN/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 429,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000042",
+        "retry-after": "1"
+      },
+      "body_file": "error-429.json",
+      "once": true
+    },
+    {
+      "name": "messages-clean-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CLEAN/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000043"
+      },
+      "body_file": "messages-clean-p1.json",
+      "once": false
+    },
+    {
+      "name": "not-found",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {},
+      "status": 404,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000044"
+      },
+      "body_file": "error-404-not-found.json",
+      "once": false
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "type": "command",
+        "command": "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-cursor-audit.jsonl \"__SKARN_PATH__\" guard --agent cursor --guard-mode enforce; else exit 0; fi",
+        "timeout": 5
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "type": "command",
+        "command": "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-cursor-audit.jsonl \"__SKARN_PATH__\" guard --agent cursor --guard-mode enforce; else exit 0; fi",
+        "timeout": 5
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "type": "command",
+        "command": "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-cursor-audit.jsonl \"__SKARN_PATH__\" guard --agent cursor --guard-mode enforce; else exit 0; fi",
+        "timeout": 5
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "type": "command",
+        "command": "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-cursor-audit.jsonl \"__SKARN_PATH__\" guard --agent cursor --guard-mode enforce --strict; else exit 0; fi",
+        "timeout": 5
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "if [ -x \"__SKARN_PATH__\" ]; then SKARN_GUARD_LOG=$HOME/.cache/skarn/guard-cursor-audit.jsonl \"__SKARN_PATH__\" guard --agent cursor --guard-mode enforce; else exit 0; fi",
+        "timeout": 5,
+        "matcher": "Write|Delete"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+ "schemaVersion": 1,
+ "org": "Halite Group (fixture)",
+ "machines": [
+  {"identity": "petra.kalan", "projects": ["feldspar-api", "gabbro-console"]},
+  {"identity": "sanjin.oreb", "projects": ["pumice-docs", "tuff-pipeline"]},
+  {"identity": "vito.arnell", "projects": ["basalt-etl"]}
+ ]
+}

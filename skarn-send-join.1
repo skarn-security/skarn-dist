@@ -1,0 +1,71 @@
+.TH "SKARN-SEND-JOIN" "1" "2026-12-07" "skarn-send 1.1.0" "Skarn Manual"
+.SH NAME
+skarn\-send\-join \- Enrol this machine, scan and send its drops, and schedule
+future runs
+.SH SYNOPSIS
+\fBskarn\-send\fR \fBjoin\fR \fB\-\-collector\fR \fIaddress\fR
+.SH DESCRIPTION
+Enrol this machine, scan and send its drops, and schedule future runs.
+.PP
+Reads an invite from standard input and enrols this machine with the
+collector. At a terminal it prints a prompt and reads the invite with echo
+turned off; piped input is read as it is. On macOS it refuses before any
+keychain call when the user has no default keychain. It scans this machine
+with skarn check, writes the drops to its own drop directory, and sends the
+queued drops without the start delay. With \-\-drop\-dir, it sends the drops
+in that directory and skips the scan. It then registers skarn\-send run with
+the system scheduler for the current user; on Linux the unit it writes names
+the state directory. The join is complete only when the collector stored the
+drop of that first scan or, with \-\-drop\-dir, when it sent every drop in
+that directory, and only a complete join registers the schedule. A complete
+join that did not deliver an older queued drop names the drops that stay
+queued and exits 1. Run join again with the same invite to finish a join that
+stopped. When the scope of the invite lets no scan run, or does not permit a
+project that the drop of that first scan names, join says so, and only a new
+invite finishes it.
+.SH OPTIONS
+.TP
+\fB\-\-drop\-dir\fR \fIdir\fR
+The directory skarn check \-\-drop writes into. The sender reads only the
+subdirectory named for its own identity. Default: the drops directory inside
+the state directory.
+.TP
+\fB\-\-collector\fR \fIaddress\fR
+The collector's address: an https URL, or an http URL to 127.0.0.1, localhost
+or [::1]. No user information, query or fragment.
+.TP
+\fB\-\-interval\fR \fIhourly|daily\fR
+Choose how often to scan and send. The Homebrew service runs daily.
+.TP
+\fB\-\-clear\-join\-record\fR
+Remove the join record if it cannot be read, keep its keys in the key store,
+and continue the join.
+.TP
+\fB\-\-no\-schedule\fR
+Join registers nothing with the system scheduler. Using \-\-state\-dir or
+\-\-drop\-dir with join requires \-\-no\-schedule.
+.TP
+\fB\-\-state\-dir\fR \fIdir\fR
+The sender's state directory, created 0700. Default:
+$XDG_STATE_HOME/skarn\-send when it is absolute, else
+~/.local/state/skarn\-send; ~/Library/Application Support/skarn\-send on
+macOS; %LOCALAPPDATA%\eskarn\-send on Windows.
+.SH FILES
+.TP
+\fB<state\-dir>/state\fR
+The enrolment and the record of sent runs, mode 0600, replaced atomically.
+.TP
+\fB<state\-dir>/key/\fR
+On Linux and other POSIX systems, the signing key as a 0600 file; on Windows,
+the key protected for the user with DPAPI. On macOS the key is a login
+keychain item instead.
+.TP
+\fB<drop\-dir>/<identity>/<run>.json\fR
+The queued drops. The sender reads regular files only, follows no link and
+deletes nothing.
+.SH "SEE ALSO"
+skarn\-send(1)
+.SH COPYRIGHT
+Copyright (c) 2026 Skarn Software OÜ. All rights reserved. Skarn is
+proprietary software; see the LICENSE distributed with the binary and
+https://getskarn.com.

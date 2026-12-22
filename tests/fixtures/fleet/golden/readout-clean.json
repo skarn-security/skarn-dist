@@ -1,0 +1,123 @@
+{
+ "org": "Halite Group (fixture)",
+ "generatedAt": "2026-07-31T08:00:00Z",
+ "priorGeneratedAt": null,
+ "coverage": {
+  "total": 2,
+  "declared": true,
+  "expected": 3,
+  "missing": [
+   "vito.arnell"
+  ],
+  "reporting": 2,
+  "stale": 0,
+  "staleAfterDays": 7,
+  "staleIdentities": [],
+  "movement": null
+ },
+ "fleet": {
+  "riskScoreMax": 61,
+  "riskScoreMean": 30.5,
+  "severity": {
+   "critical": 1,
+   "high": 2,
+   "medium": 0,
+   "low": 3
+  },
+  "findings": 6,
+  "chains": 1,
+  "crossSessionChains": 0,
+  "sessions": 13,
+  "machinesWithFindings": 1,
+  "auditModeMachines": 1,
+  "unguardedMachines": 0,
+  "unenforcedMachines": 1,
+  "chainMachines": 1,
+  "severityMachines": {
+   "critical": 1,
+   "high": 1,
+   "medium": 0,
+   "low": 1
+  },
+  "movement": null
+ },
+ "machines": [
+  {
+   "identity": "petra.kalan",
+   "riskScore": 61,
+   "findings": 6,
+   "movement": null
+  },
+  {
+   "identity": "sanjin.oreb",
+   "riskScore": 0,
+   "findings": 0,
+   "movement": null
+  }
+ ],
+ "appeared": [],
+ "disappeared": [],
+ "riskAreaCount": 6,
+ "risks": [
+  {
+   "category": "critical-findings",
+   "title": "Critical credential exposure",
+   "weight": 400,
+   "count": 1,
+   "machines": 1,
+   "prior": null,
+   "expanded": true,
+   "movement": null
+  },
+  {
+   "category": "attack-chains",
+   "title": "Attack chains",
+   "weight": 350,
+   "count": 1,
+   "machines": 1,
+   "prior": null,
+   "expanded": true,
+   "movement": null
+  },
+  {
+   "category": "high-findings",
+   "title": "High-severity exposure",
+   "weight": 300,
+   "count": 2,
+   "machines": 1,
+   "prior": null,
+   "expanded": true,
+   "movement": null
+  },
+  {
+   "category": "coverage-gap",
+   "title": "Reporting coverage gap",
+   "weight": 250,
+   "count": 1,
+   "machines": 1,
+   "prior": null,
+   "expanded": false,
+   "movement": null
+  },
+  {
+   "category": "enforcement-gap",
+   "title": "Detection without enforcement",
+   "weight": 150,
+   "count": 1,
+   "machines": 1,
+   "prior": null,
+   "expanded": false,
+   "movement": null
+  },
+  {
+   "category": "low-findings",
+   "title": "Low-severity findings",
+   "weight": 100,
+   "count": 3,
+   "machines": 1,
+   "prior": null,
+   "expanded": false,
+   "movement": null
+  }
+ ]
+}

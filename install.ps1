@@ -1,9 +1,15 @@
 #Requires -Version 5.1
+[CmdletBinding(SupportsShouldProcess)]
 param(
     [string]$Version,
     [string]$InstallDir = "$env:LOCALAPPDATA\skarn",
     [ValidateSet("auto", "require", "off")]
-    [string]$VerifyProvenance = "auto"
+    [string]$VerifyProvenance = "auto",
+    [Parameter(HelpMessage = "Install skarn, skarn-send with its companion executables, or skarn-collect. Use -WhatIf to preview the files.")]
+    [ValidateSet("skarn", "skarn-send", "skarn-collect")]
+    [string]$Product = "skarn",
+    [Parameter(HelpMessage = "Install skarn-send in Program Files from an elevated session.")]
+    [switch]$Machine
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,12 +39,21 @@ function Test-SkarnPreSignedRelease {
 }
 
 function Get-SkarnAssetName {
-    param([string]$Arch)
+    param([string]$Arch, [string]$Name = "skarn")
     switch ($Arch) {
-        "Arm64" { return "skarn-aarch64-windows.exe" }
-        "X64"   { return "skarn-x86_64-windows.exe" }
+        "Arm64" { return "$Name-aarch64-windows.exe" }
+        "X64"   { return "$Name-x86_64-windows.exe" }
     }
     throw "no Skarn Windows binary is published for architecture '$Arch'."
+}
+
+function Get-SkarnProductExecutables {
+    param([string]$Product)
+    switch ($Product) {
+        "skarn-send" { return @("skarn", "skarn-send", "skarn-sendw") }
+        "skarn-collect" { return @("skarn-collect") }
+        default { return @("skarn") }
+    }
 }
 
 function Get-SkarnDownloadUrl {
@@ -313,77 +328,150 @@ function Format-SkarnPathReport {
     return [pscustomobject]@{ Shadowed = $true; Lines = $lines.ToArray() }
 }
 
+function Receive-SkarnBinary {
+    param($Name, $AssetName, $Tag, $Binary, $HaveSums, $Signed, $SumsPath)
+    $assetUrl = Get-SkarnDownloadUrl -Repo $RepoSlug -Tag $Tag -Name $AssetName
+    Write-Host "Downloading $name $tag from the public skarn-dist release..."
+    try {
+        Invoke-WebRequest -Uri $assetUrl -OutFile $binary -UseBasicParsing
+    } catch {
+        $status = $null
+        if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+        if ($status -eq 404) {
+            throw "release $tag publishes no asset named $assetName at $assetUrl. Check the version you passed against https://github.com/$RepoSlug/releases."
+        }
+        throw "could not download $assetName for $tag ($($_.Exception.Message))."
+    }
+
+    $actualSha256 = (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash.ToLowerInvariant()
+
+    if ($haveSums) {
+        $expected = Get-SkarnSumsEntry -Lines (Get-Content -LiteralPath $sumsPath) -AssetName $assetName
+        if (-not $expected) {
+            throw "the SHA256SUMS manifest for $tag has no entry for $assetName, so this download cannot be traced to the release manifest."
+        }
+        if ($actualSha256 -ne $expected) {
+            throw "$assetName does not match the SHA256SUMS manifest for $tag (manifest says $expected, download is $actualSha256). Refusing to install."
+        }
+        Write-Host "sha256 verified: $actualSha256"
+        if ($signed) {
+            Write-Host "provenance verified: signed by the Skarn release workflow at $tag (Sigstore keyless)"
+        }
+    } else {
+        if (-not (Test-SkarnPreSignedRelease -Tag $tag -FirstSigned $FirstSignedRelease)) {
+            throw "release $tag publishes no SHA256SUMS manifest, and every release from v$FirstSignedRelease onward publishes one. Refusing to install: on a current release a missing manifest means the material this installer verifies against is absent, whether through tampering or a broken publication, and GitHub's own digest is no substitute because anything able to remove the manifest could rewrite that digest with it. Check the release at https://github.com/$RepoSlug/releases/tag/$tag."
+        }
+        if ($VerifyProvenance -eq "require") {
+            throw "-VerifyProvenance require was set but release $tag publishes no signed SHA256SUMS; releases before v$FirstSignedRelease carry no signature. Install a newer version or drop -VerifyProvenance require."
+        }
+        $expected = Get-SkarnLegacyDigest -Tag $tag -AssetName $assetName
+        if ($actualSha256 -ne $expected) {
+            throw "checksum mismatch: expected $expected, got $actualSha256. Refusing to install a corrupted or tampered download."
+        }
+        Write-Host "sha256 verified: $actualSha256"
+        Write-Warning "Release $tag predates the signed SHA256SUMS manifest, so $LegacyUnverifiedConsequence."
+    }
+}
+
 function Install-Skarn {
+    [CmdletBinding(SupportsShouldProcess)]
     param([string]$Version, [string]$Dir)
 
     $arch = Get-SkarnOSArchitecture
+    $names = Get-SkarnProductExecutables -Product $Product
+    if ($WhatIfPreference) {
+        if ($Version) { $null = Resolve-SkarnTag -Version $Version }
+        Write-Host "Install directory: $Dir"
+    }
+    $approved = $true
+    foreach ($name in $names) {
+        $assetName = Get-SkarnAssetName -Arch $arch -Name $name
+        $target = Join-Path $Dir "$name.exe"
+        if (-not $PSCmdlet.ShouldProcess($target, "Install $assetName")) { $approved = $false }
+    }
+    if (-not $approved) { return }
+
     Write-Host "Resolving the skarn release for this machine ($arch)..."
     $tag = Resolve-SkarnTag -Version $Version
-    $assetName = Get-SkarnAssetName -Arch $arch
-    $assetUrl = Get-SkarnDownloadUrl -Repo $RepoSlug -Tag $tag -Name $assetName
-
-    $temp = [System.IO.Path]::GetTempPath()
-    $stamp = Get-Random
-    $binary = Join-Path $temp "skarn-download-$stamp.exe"
-    $sumsPath = Join-Path $temp "skarn-SHA256SUMS-$stamp"
+    $stagingRoot = [System.IO.Path]::GetTempPath()
+    $provider = $null
+    $drive = $null
+    $Dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Dir, [ref]$provider, [ref]$drive)
+    if ($provider.Name -ne "FileSystem") { throw "-InstallDir must be a filesystem directory, not a path on the $($provider.Name) provider." }
+    if ($Product -eq "skarn-send") {
+        New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+        $stagingRoot = $Dir
+    }
+    $temp = Join-Path $stagingRoot ([guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $temp | Out-Null
+    $sumsPath = Join-Path $temp "SHA256SUMS"
     $bundlePath = "$sumsPath.sigstore.json"
-
+    $attempted = @()
+    $cleanStaging = $true
     try {
         $haveSums = Get-SkarnSignedSums -Tag $tag -SumsPath $sumsPath -BundlePath $bundlePath
-
-        Write-Host "Downloading skarn $tag from the public skarn-dist release..."
-        try {
-            Invoke-WebRequest -Uri $assetUrl -OutFile $binary -UseBasicParsing
-        } catch {
-            $status = $null
-            if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
-            if ($status -eq 404) {
-                throw "release $tag publishes no asset named $assetName at $assetUrl. Check the version you passed against https://github.com/$RepoSlug/releases."
-            }
-            throw "could not download $assetName for $tag ($($_.Exception.Message))."
-        }
-
-        $actualSha256 = (Get-FileHash -Path $binary -Algorithm SHA256).Hash.ToLowerInvariant()
-
+        $signed = $false
         if ($haveSums) {
             $signed = Assert-SkarnSumsSignature -Tag $tag -SumsPath $sumsPath -BundlePath $bundlePath -Mode $VerifyProvenance
-            $expected = Get-SkarnSumsEntry -Lines (Get-Content -Path $sumsPath) -AssetName $assetName
-            if (-not $expected) {
-                throw "the SHA256SUMS manifest for $tag has no entry for $assetName, so this download cannot be traced to the release manifest."
-            }
-            if ($actualSha256 -ne $expected) {
-                throw "$assetName does not match the SHA256SUMS manifest for $tag (manifest says $expected, download is $actualSha256). Refusing to install."
-            }
-            Write-Host "sha256 verified: $actualSha256"
-            if ($signed) {
-                Write-Host "provenance verified: signed by the Skarn release workflow at $tag (Sigstore keyless)"
-            }
-        } else {
-            if (-not (Test-SkarnPreSignedRelease -Tag $tag -FirstSigned $FirstSignedRelease)) {
-                throw "release $tag publishes no SHA256SUMS manifest, and every release from v$FirstSignedRelease onward publishes one. Refusing to install: on a current release a missing manifest means the material this installer verifies against is absent, whether through tampering or a broken publication, and GitHub's own digest is no substitute because anything able to remove the manifest could rewrite that digest with it. Check the release at https://github.com/$RepoSlug/releases/tag/$tag."
-            }
-            if ($VerifyProvenance -eq "require") {
-                throw "-VerifyProvenance require was set but release $tag publishes no signed SHA256SUMS; releases before v$FirstSignedRelease carry no signature. Install a newer version or drop -VerifyProvenance require."
-            }
-            $expected = Get-SkarnLegacyDigest -Tag $tag -AssetName $assetName
-            if ($actualSha256 -ne $expected) {
-                throw "checksum mismatch: expected $expected, got $actualSha256. Refusing to install a corrupted or tampered download."
-            }
-            Write-Host "sha256 verified: $actualSha256"
-            Write-Warning "Release $tag predates the signed SHA256SUMS manifest, so $LegacyUnverifiedConsequence."
+        }
+        foreach ($name in $names) {
+            $assetName = Get-SkarnAssetName -Arch $arch -Name $name
+            $binary = Join-Path $temp "$name.exe"
+            Receive-SkarnBinary -Name $name -AssetName $assetName -Tag $tag -Binary $binary -HaveSums $haveSums -Signed $signed -SumsPath $sumsPath
         }
 
         New-Item -ItemType Directory -Force -Path $Dir | Out-Null
-        $target = Join-Path $Dir "skarn.exe"
-        Move-Item -Path $binary -Destination $target -Force
-        Write-Host "Installed $target"
+        foreach ($name in $names) {
+            $target = Join-Path $Dir "$name.exe"
+            $binary = Join-Path $temp "$name.exe"
+            if ($Product -eq "skarn-send") {
+                $attempted += $name
+                if ([IO.File]::Exists($target)) {
+                    [IO.File]::Replace($binary, $target, (Join-Path $temp "$name.bak"))
+                } else {
+                    [IO.File]::Move($binary, $target)
+                }
+            } else {
+                Move-Item -LiteralPath $binary -Destination $target -Force
+            }
+            Write-Host "Installed $target"
+        }
+    }
+    catch {
+        foreach ($name in $attempted) {
+            $target = Join-Path $Dir "$name.exe"
+            $backup = Join-Path $temp "$name.bak"
+            try {
+                if ([IO.File]::Exists($backup)) {
+                    if ([IO.File]::Exists($target)) {
+                        [IO.File]::Replace($backup, $target, (Join-Path $temp "$name.rejected"))
+                    } else {
+                        [IO.File]::Move($backup, $target)
+                    }
+                } elseif (-not [IO.File]::Exists((Join-Path $temp "$name.exe"))) {
+                    [IO.File]::Delete($target)
+                }
+            } catch {
+                $cleanStaging = $false
+                Write-Warning "could not restore $target ($($_.Exception.Message)); the previous executable is kept in $temp."
+            }
+        }
+        throw
     }
     finally {
-        foreach ($f in @($binary, $sumsPath, $bundlePath)) {
-            if (Test-Path $f) { Remove-Item $f -Force }
+        if ($cleanStaging) {
+            try {
+                Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction Stop
+            } catch {
+                Write-Warning "could not remove the staging directory $temp ($($_.Exception.Message)); a running copy of the previous executable can hold it until that process exits."
+            }
         }
     }
 
+    if ($Machine) {
+        Write-Host "The administrator registers the managed task from the deployment kit."
+        return
+    }
     $userPath = Get-SkarnScopePath -Scope User
     if (($userPath -split ";") -notcontains $Dir) {
         Set-SkarnUserPath -Value "$userPath;$Dir"
@@ -392,6 +480,8 @@ function Install-Skarn {
     if (($env:PATH -split ";") -notcontains $Dir) {
         $env:PATH = "$env:PATH;$Dir"
     }
+
+    if ($Product -in @("skarn-send", "skarn-collect")) { return }
 
     Write-Host ""
     Write-Host "Get started:"
@@ -411,6 +501,16 @@ function Install-Skarn {
     } else {
         Write-Host $report.Lines[0]
     }
+}
+
+if ($Machine) {
+    if ($Product -ne "skarn-send") { throw "-Machine requires -Product skarn-send." }
+    if ($PSBoundParameters.ContainsKey("InstallDir")) { throw "-Machine cannot be combined with -InstallDir." }
+    if ($env:OS -ne "Windows_NT" -or -not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        throw "-Machine requires an elevated Windows PowerShell session. Run PowerShell as administrator."
+    }
+    $programFiles = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
+    $InstallDir = Join-Path $programFiles "skarn-send"
 }
 
 Install-Skarn -Version $Version -Dir $InstallDir

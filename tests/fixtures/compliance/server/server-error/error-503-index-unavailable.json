@@ -1,0 +1,6 @@
+{
+  "error": {
+    "type": "overloaded_error",
+    "message": "The local-sessions index is temporarily unavailable. Try again shortly."
+  }
+}

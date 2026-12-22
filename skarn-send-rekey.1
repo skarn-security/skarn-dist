@@ -1,0 +1,32 @@
+.TH "SKARN-SEND-REKEY" "1" "2026-12-07" "skarn-send 1.1.0" "Skarn Manual"
+.SH NAME
+skarn\-send\-rekey \- Replace this machine's signing key
+.SH SYNOPSIS
+\fBskarn\-send\fR \fBrekey\fR [\-\-state\-dir <dir>]
+.SH DESCRIPTION
+Replace this machine's signing key.
+.PP
+Replaces this machine's signing key through a key change signed by the current
+key; the collector keeps the machine's history and quota.
+.SH OPTIONS
+.TP
+\fB\-\-state\-dir\fR \fIdir\fR
+The sender's state directory, created 0700. Default:
+$XDG_STATE_HOME/skarn\-send when it is absolute, else
+~/.local/state/skarn\-send; ~/Library/Application Support/skarn\-send on
+macOS; %LOCALAPPDATA%\eskarn\-send on Windows.
+.SH FILES
+.TP
+\fB<state\-dir>/state\fR
+The enrolment and the record of sent runs, mode 0600, replaced atomically.
+.TP
+\fB<state\-dir>/key/\fR
+On Linux and other POSIX systems, the signing key as a 0600 file; on Windows,
+the key protected for the user with DPAPI. On macOS the key is a login
+keychain item instead.
+.SH "SEE ALSO"
+skarn\-send(1)
+.SH COPYRIGHT
+Copyright (c) 2026 Skarn Software OÜ. All rights reserved. Skarn is
+proprietary software; see the LICENSE distributed with the binary and
+https://getskarn.com.

@@ -1,0 +1,57 @@
+.TH "SKARN-COLLECT-REVOKE" "1" "2026-12-07" "skarn-collect 1.1.0" "Skarn Manual"
+.SH NAME
+skarn\-collect\-revoke \- Revoke an identity's bindings and cancel its invites
+.SH SYNOPSIS
+\fBskarn\-collect\fR \fBrevoke\fR \fB\-\-identity\fR \fIid\fR [\-\-purge]
+.SH DESCRIPTION
+Revoke an identity's bindings and cancel its invites.
+.PP
+Revokes every binding of the identity and cancels its invites that were never
+redeemed, in one transaction. The machine's next request gets a signed refusal
+it records as permanent. Never run revoke or any other command against a
+restored copy of the state directory while the original serve still runs on
+the same spool; stop the original first.
+.SH OPTIONS
+.TP
+\fB\-\-identity\fR \fIid\fR
+The identity whose bindings and invites are revoked.
+.TP
+\fB\-\-purge\fR
+Also remove the identity's files from the spool, temporary files first, under
+an exclusive lock and a recorded intent that the next serve completes if the
+purge stops. The record of each removed run stays as pruned.
+.TP
+\fB\-\-state\-dir\fR \fIdir\fR
+The collector's state directory. Default: $XDG_STATE_HOME/skarn\-collect when
+it is absolute, else ~/.local/state/skarn\-collect; ~/Library/Application
+Support/skarn\-collect on macOS; %LOCALAPPDATA%\eskarn\-collect on Windows.
+.SH FILES
+.TP
+\fB<state\-dir>/collector.db\fR
+The collector's SQLite database (WAL mode): keys, invites, bindings, the
+record of stored runs, quota counters and the refusal log. Refusals of
+requests that carry no valid signature are counted by reason, and refusals of
+a revoked or over\-budget key by key and reason, and written once a minute; at
+most 64 keys and reasons are counted in one minute, and past that each further
+refusal gets its own row. Mode 0600.
+.TP
+\fB<spool>/.receiver.lock, <spool>/.spool.lock, <state\-dir>/init.lock\fR
+Locks: serve holds the receiver lock for its lifetime, so one spool has one
+running listener; each storage holds the spool lock shared, and revoke
+\-\-purge, token while it finishes an interrupted purge and serve's start\-up
+recovery hold it exclusively; init holds the init lock and leaves the file in
+place.
+.TP
+\fB<spool>/.skarn\-collect\fR
+The claim init writes: it names the collector that owns the spool, and every
+command refuses a spool whose claim is missing or names another collector.
+.TP
+\fB<spool>/<identity>/<run>.json\fR
+A stored drop, mode 0600, as skarn fleet aggregate reads it. A file whose name
+starts with a dot is a temporary file the collector removes.
+.SH "SEE ALSO"
+skarn\-collect(1)
+.SH COPYRIGHT
+Copyright (c) 2026 Skarn Software OÜ. All rights reserved. Skarn is
+proprietary software; see the LICENSE distributed with the binary and
+https://getskarn.com.

@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "scenario": "pass-through",
+  "auth_header": "x-api-key",
+  "matching": "Routes are tried in array order. A route matches when the method and the path are equal and every key in its query object matches the request query string, where null means the parameter must be absent and a string must be equal. A matched route whose once flag is true is spent and cannot match again. A request matching no route is answered by the route named in fallback.",
+  "fallback": "not-found",
+  "canonical_walk": {
+    "clls_01HZ0000000000000UNAVAIL": [
+      "messages-unavailable-p1"
+    ],
+    "clls_01HZ0000000000000ASSERTD": [
+      "messages-asserted-p1"
+    ],
+    "clls_01HZ0000000000000COMPACT": [
+      "messages-compaction-p1"
+    ],
+    "clls_01HZ0000000000000FUTURE1": [
+      "messages-future-block-p1"
+    ],
+    "clls_01HZ0000000000000UNKNOWN": [
+      "messages-unknown-p1"
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "files_written": 5,
+    "complete": true,
+    "errors": 0,
+    "watermark_advanced": true,
+    "messages_requests": {
+      "clls_01HZ0000000000000UNAVAIL": 1,
+      "clls_01HZ0000000000000ASSERTD": 1,
+      "clls_01HZ0000000000000COMPACT": 1,
+      "clls_01HZ0000000000000FUTURE1": 1,
+      "clls_01HZ0000000000000UNKNOWN": 1
+    }
+  },
+  "routes": [
+    {
+      "name": "list-page-1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {
+        "page": null,
+        "limit": "500"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000019"
+      },
+      "body_file": "list-page-1.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-unavailable",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000UNAVAIL",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000020"
+      },
+      "body_file": "session-unavailable.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-asserted",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000ASSERTD",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000021"
+      },
+      "body_file": "session-asserted.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-compaction",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000COMPACT",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000022"
+      },
+      "body_file": "session-compaction.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-future-block",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000FUTURE1",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000023"
+      },
+      "body_file": "session-future-block.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-unknown",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000UNKNOWN",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000024"
+      },
+      "body_file": "session-unknown.json",
+      "once": false
+    },
+    {
+      "name": "messages-unavailable-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000UNAVAIL/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000025"
+      },
+      "body_file": "messages-unavailable-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-asserted-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000ASSERTD/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000026"
+      },
+      "body_file": "messages-asserted-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-compaction-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000COMPACT/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000027"
+      },
+      "body_file": "messages-compaction-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-future-block-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000FUTURE1/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000028"
+      },
+      "body_file": "messages-future-block-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-unknown-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000UNKNOWN/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000029"
+      },
+      "body_file": "messages-unknown-p1.json",
+      "once": false
+    },
+    {
+      "name": "not-found",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {},
+      "status": 404,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000030"
+      },
+      "body_file": "error-404-not-found.json",
+      "once": false
+    }
+  ]
+}

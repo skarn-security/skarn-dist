@@ -1,0 +1,11 @@
+[Unit]
+Description=Skarn fleet drop, once a day
+
+[Timer]
+OnCalendar=*-*-* 09:15:00
+RandomizedDelaySec=600
+Persistent=true
+Unit=skarn-drop.service
+
+[Install]
+WantedBy=timers.target

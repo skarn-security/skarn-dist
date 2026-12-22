@@ -1,0 +1,243 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "skarn compliance export CronJob posture",
+  "type": "object",
+  "required": ["spec"],
+  "properties": {
+    "spec": {
+      "type": "object",
+      "required": ["suspend", "concurrencyPolicy", "jobTemplate"],
+      "properties": {
+        "suspend": {"const": true},
+        "timeZone": {"const": "Etc/UTC"},
+        "concurrencyPolicy": {"const": "Forbid"},
+        "jobTemplate": {
+          "type": "object",
+          "required": ["spec"],
+          "properties": {
+            "spec": {
+              "type": "object",
+              "required": ["backoffLimit", "activeDeadlineSeconds", "template"],
+              "properties": {
+                "backoffLimit": {"const": 0},
+                "activeDeadlineSeconds": {"type": "integer", "minimum": 1},
+                "parallelism": {"const": 1},
+                "completions": {"const": 1},
+                "template": {
+                  "type": "object",
+                  "required": ["spec"],
+                  "properties": {
+                    "spec": {
+                      "type": "object",
+                      "required": [
+                        "restartPolicy",
+                        "automountServiceAccountToken",
+                        "nodeSelector",
+                        "securityContext",
+                        "containers",
+                        "volumes"
+                      ],
+                      "properties": {
+                        "restartPolicy": {"const": "Never"},
+                        "automountServiceAccountToken": {"const": false},
+                        "hostNetwork": {"const": false},
+                        "hostPID": {"const": false},
+                        "hostIPC": {"const": false},
+                        "shareProcessNamespace": {"const": false},
+                        "nodeSelector": {
+                          "type": "object",
+                          "required": ["kubernetes.io/os"],
+                          "properties": {
+                            "kubernetes.io/os": {"const": "linux"}
+                          }
+                        },
+                        "securityContext": {
+                          "type": "object",
+                          "required": ["runAsNonRoot", "fsGroup", "fsGroupChangePolicy", "seccompProfile"],
+                          "properties": {
+                            "runAsNonRoot": {"const": true},
+                            "runAsUser": {"not": {"const": 0}},
+                            "fsGroup": {"type": "integer", "minimum": 1},
+                            "fsGroupChangePolicy": {"const": "OnRootMismatch"},
+                            "seccompProfile": {
+                              "type": "object",
+                              "required": ["type"],
+                              "properties": {
+                                "type": {"const": "RuntimeDefault"}
+                              }
+                            }
+                          }
+                        },
+                        "initContainers": {"type": "array", "maxItems": 0},
+                        "ephemeralContainers": {"type": "array", "maxItems": 0},
+                        "containers": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 1,
+                          "items": {
+                            "type": "object",
+                            "required": ["name", "image", "env", "volumeMounts", "securityContext", "resources"],
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {"type": "string"},
+                              "image": {"type": "string"},
+                              "imagePullPolicy": {"type": "string"},
+                              "args": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^(--(overlap-minutes|reconcile-days|max-bytes|max-wait-seconds)(=-?[0-9]+)?|--verbose|-?[0-9]+)$"
+                                }
+                              },
+                              "workingDir": {"type": "string"},
+                              "terminationMessagePath": {"type": "string"},
+                              "terminationMessagePolicy": {"type": "string"},
+                              "env": {
+                                "type": "array",
+                                "minItems": 1,
+                                "items": [
+                                  {
+                                    "type": "object",
+                                    "required": ["name", "valueFrom"],
+                                    "not": {"required": ["value"]},
+                                    "properties": {
+                                      "name": {"const": "ANTHROPIC_COMPLIANCE_ACCESS_KEY"},
+                                      "valueFrom": {
+                                        "type": "object",
+                                        "required": ["secretKeyRef"],
+                                        "properties": {
+                                          "secretKeyRef": {
+                                            "type": "object",
+                                            "required": ["name", "key"],
+                                            "properties": {"optional": {"const": false}}
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                ],
+                                "additionalItems": {
+                                  "type": "object",
+                                  "required": ["name"],
+                                  "properties": {
+                                    "name": {"enum": ["HTTPS_PROXY", "https_proxy"]}
+                                  }
+                                }
+                              },
+                              "volumeMounts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": ["mountPath"],
+                                  "properties": {
+                                    "mountPath": {
+                                      "type": "string",
+                                      "pattern": "^/",
+                                      "allOf": [
+                                        {"not": {"pattern": "(^|/)\\.\\.?(/|$)|//|/$"}},
+                                        {"not": {"pattern": "^/export/|^/(opt|usr|lib|lib64|bin|sbin)(/|$)"}}
+                                      ]
+                                    }
+                                  }
+                                },
+                                "contains": {
+                                  "type": "object",
+                                  "required": ["name", "mountPath"],
+                                  "properties": {
+                                    "name": {"const": "export"},
+                                    "mountPath": {"const": "/export"},
+                                    "readOnly": {"const": false}
+                                  }
+                                }
+                              },
+                              "securityContext": {
+                                "type": "object",
+                                "required": ["allowPrivilegeEscalation", "readOnlyRootFilesystem", "capabilities"],
+                                "properties": {
+                                  "allowPrivilegeEscalation": {"const": false},
+                                  "readOnlyRootFilesystem": {"const": true},
+                                  "capabilities": {
+                                    "type": "object",
+                                    "required": ["drop"],
+                                    "properties": {
+                                      "drop": {
+                                        "type": "array",
+                                        "contains": {"const": "ALL"}
+                                      },
+                                      "add": {
+                                        "type": "array",
+                                        "maxItems": 0
+                                      }
+                                    }
+                                  },
+                                  "runAsNonRoot": {"const": true},
+                                  "runAsUser": {"not": {"const": 0}},
+                                  "privileged": {"const": false},
+                                  "seccompProfile": {
+                                    "type": "object",
+                                    "required": ["type"],
+                                    "properties": {
+                                      "type": {"const": "RuntimeDefault"}
+                                    }
+                                  }
+                                }
+                              },
+                              "resources": {
+                                "type": "object",
+                                "required": ["requests", "limits"],
+                                "properties": {
+                                  "requests": {"type": "object", "required": ["cpu", "memory"]},
+                                  "limits": {"type": "object", "required": ["cpu", "memory"]}
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "volumes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "not": {"required": ["hostPath"]},
+                            "properties": {
+                              "persistentVolumeClaim": {
+                                "type": "object",
+                                "properties": {"readOnly": {"const": false}}
+                              },
+                              "projected": {
+                                "type": "object",
+                                "properties": {
+                                  "sources": {
+                                    "type": "array",
+                                    "items": {"not": {"required": ["serviceAccountToken"]}}
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "contains": {
+                            "type": "object",
+                            "required": ["name", "persistentVolumeClaim"],
+                            "properties": {
+                              "name": {"const": "export"},
+                              "persistentVolumeClaim": {
+                                "type": "object",
+                                "required": ["claimName"],
+                                "properties": {
+                                  "claimName": {"type": "string", "minLength": 1}
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

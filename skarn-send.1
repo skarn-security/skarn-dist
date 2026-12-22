@@ -1,0 +1,194 @@
+.TH "SKARN-SEND" "1" "2026-12-07" "skarn-send 1.1.0" "Skarn Manual"
+.SH NAME
+skarn\-send \- send this machine's fleet drops to the organization's collector
+.SH SYNOPSIS
+.nf
+\fBskarn\-send\fR \fBjoin\fR \fB\-\-collector\fR \fIaddress\fR
+\fBskarn\-send\fR \fBsend\fR [\-\-no\-delay]
+\fBskarn\-send\fR \fBrun\fR [\-\-state\-dir <dir>]
+\fBskarn\-send\fR \fBstatus\fR [\-\-drop\-dir <dir>]
+\fBskarn\-send\fR \fBrekey\fR [\-\-state\-dir <dir>]
+skarn\-send \fB\-\-version\fR
+skarn\-send \fB\-\-help\fR
+skarn\-send \fIcommand\fR \fB\-\-help\fR
+.fi
+.SH DESCRIPTION
+skarn\-send carries the drops that skarn check \-\-drop writes on this machine
+to the collector the organization runs (skarn\-collect). It is a short command
+that sends what is queued and exits; it is not a daemon. It reads only this
+machine's own drop directory and its own state directory, sends no host name,
+version or telemetry, and never deletes a drop.
+.PP
+join enrols the machine with a single\-use invite read from standard input: it
+fetches the collector's keys, compares them with the fingerprint the invite
+carries and stops before anything else leaves the machine when they differ,
+creates this machine's signing key, and stores the identity, organization and
+project scope the collector's signed answer names. send then signs every drop
+with that key, encrypts every drop to the collector's key unless the
+collector's signed answer says encryption is not required, and records a drop
+as stored only after the collector's signed receipt verifies.
+.PP
+Before its first request in a run, send waits a delay between 0 and 15 minutes
+that is the same for this machine on every run, so a fleet on one schedule
+does not reach the collector at once. Inside one run it retries a request that
+got no verified answer up to 3 times, about 2, 8 and 30 seconds apart, then
+leaves the drop queued for the next run. A signed refusal the collector marks
+permanent retires the drop; any other answer leaves it queued.
+.PP
+When an answer arrives and does not verify, send fetches the collector's keys
+once in that run. If a rotation signed by the pinned key set leads to the keys
+the collector serves, send makes the request once more under them and pins
+them only when that answer verifies. If no rotation from the pinned key set
+verifies, the collector has retired it: status names the time this was first
+seen until a verified answer arrives, and the machine enrols again with
+skarn\-send join and a new invite. A new enrolment with the same identity and
+organization keeps the record of every drop a collector refused permanently,
+so such a drop is not sent again.
+.SH COMMANDS
+.TP
+\fBjoin\fR \fB\-\-collector\fR \fIaddress\fR
+Enrol this machine, scan and send its drops, and schedule future runs.
+.TP
+\fBsend\fR [\-\-no\-delay]
+Send this machine's queued drops.
+.TP
+\fBrun\fR [\-\-state\-dir <dir>]
+Scan this machine and send its queued drops; the scheduler starts it.
+.TP
+\fBstatus\fR [\-\-drop\-dir <dir>]
+Show enrolment, the last receipt and the queued drops.
+.TP
+\fBrekey\fR [\-\-state\-dir <dir>]
+Replace this machine's signing key.
+.SH OPTIONS
+.SS "Top-level options"
+.TP
+\fB\-\-version\fR
+Print the version and exit.
+.SS "Options for every command"
+.TP
+\fB\-\-state\-dir\fR \fIdir\fR
+The sender's state directory, created 0700. Default:
+$XDG_STATE_HOME/skarn\-send when it is absolute, else
+~/.local/state/skarn\-send; ~/Library/Application Support/skarn\-send on
+macOS; %LOCALAPPDATA%\eskarn\-send on Windows.
+.SS "Join options"
+See \fBskarn\-send\-join\fR(1).
+.TP
+\fB\-\-drop\-dir\fR \fIdir\fR
+The directory skarn check \-\-drop writes into. The sender reads only the
+subdirectory named for its own identity. Default: the drops directory inside
+the state directory.
+.TP
+\fB\-\-collector\fR \fIaddress\fR
+The collector's address: an https URL, or an http URL to 127.0.0.1, localhost
+or [::1]. No user information, query or fragment.
+.TP
+\fB\-\-interval\fR \fIhourly|daily\fR
+Choose how often to scan and send. The Homebrew service runs daily.
+.TP
+\fB\-\-clear\-join\-record\fR
+Remove the join record if it cannot be read, keep its keys in the key store,
+and continue the join.
+.TP
+\fB\-\-no\-schedule\fR
+Join registers nothing with the system scheduler. Using \-\-state\-dir or
+\-\-drop\-dir with join requires \-\-no\-schedule.
+.SS "Send options"
+See \fBskarn\-send\-send\fR(1).
+.TP
+\fB\-\-drop\-dir\fR \fIdir\fR
+The directory skarn check \-\-drop writes into. The sender reads only the
+subdirectory named for its own identity. Default: the drops directory inside
+the state directory.
+.TP
+\fB\-\-no\-delay\fR
+Send at once instead of waiting the machine's start delay.
+.SS "Status options"
+See \fBskarn\-send\-status\fR(1).
+.TP
+\fB\-\-drop\-dir\fR \fIdir\fR
+The directory skarn check \-\-drop writes into. The sender reads only the
+subdirectory named for its own identity. Default: the drops directory inside
+the state directory.
+.SH "EXIT STATUS"
+.TP
+\fB0\fR
+Done.
+.TP
+\fB1\fR
+The command failed, including a join that enrolled and could not send a queued
+drop, and a status on a machine that is not enrolled. The message names the
+cause.
+.TP
+\fB2\fR
+Usage error: an unknown command or option, a repeated option, or a missing
+value.
+.SH ENVIRONMENT
+.TP
+\fBhttps_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY\fR
+An http proxy for a remote collector, read in that order; credentials in it
+are sent only in the CONNECT request. A loopback collector is never proxied.
+.TP
+\fBno_proxy\fR
+Names, parent domains or addresses that bypass the proxy; * bypasses it for
+every host.
+.TP
+\fBXDG_STATE_HOME, HOME, LOCALAPPDATA\fR
+Locate the default state directory.
+.SH FILES
+.TP
+\fB<state\-dir>/state\fR
+See \fBskarn\-send\-join\fR(1), \fBskarn\-send\-send\fR(1),
+\fBskarn\-send\-status\fR(1), \fBskarn\-send\-rekey\fR(1).
+.TP
+\fB<state\-dir>/key/\fR
+See \fBskarn\-send\-join\fR(1), \fBskarn\-send\-send\fR(1),
+\fBskarn\-send\-rekey\fR(1).
+.TP
+\fB<drop\-dir>/<identity>/<run>.json\fR
+See \fBskarn\-send\-join\fR(1), \fBskarn\-send\-send\fR(1),
+\fBskarn\-send\-status\fR(1).
+.SH EXAMPLES
+Enrol this machine; paste the invite line when asked.
+.RS 4
+.EX
+skarn\-send join \-\-collector https://collector.example.org
+.EE
+.RE
+.PP
+Show what is queued and the last receipt.
+.RS 4
+.EX
+skarn\-send status
+.EE
+.RE
+.SH SECURITY
+skarn\-send makes one kind of connection: to the collector named at join, over
+https or over http to a loopback address. It follows no redirect, honors the
+proxy environment for a remote collector, and refuses a URL with user
+information. It pins the collector's keys from the invite's fingerprint rather
+than from the TLS certificate.
+.PP
+Every enrolment, drop and key change request is signed with this machine's
+key, so a proxy that terminates TLS can see the size and timing of a request
+and the run it names and cannot forge one. The request that fetches the
+collector's keys is unsigned; its answer is used only when it matches the
+invite's fingerprint or carries a rotation record chain from the key set this
+machine already pinned. Every drop body is encrypted to the collector's key,
+so the proxy cannot read it, unless the collector runs skarn\-collect serve
+\-\-allow\-plaintext; status then shows encryption: not required, and the
+proxy can read drop bodies. The key never leaves the machine and status never
+prints it.
+.SH "SEE ALSO"
+skarn\-send\-join(1), skarn\-send\-send(1), skarn\-send\-run(1),
+skarn\-send\-status(1), skarn\-send\-rekey(1), skarn\-collect(1), skarn(1),
+https://getskarn.com
+.SH AUTHOR
+Skarn is developed by the Skarn project. See https://getskarn.com.
+.SH "REPORTING BUGS"
+Report issues at https://getskarn.com.
+.SH COPYRIGHT
+Copyright (c) 2026 Skarn Software OÜ. All rights reserved. Skarn is
+proprietary software; see the LICENSE distributed with the binary and
+https://getskarn.com.

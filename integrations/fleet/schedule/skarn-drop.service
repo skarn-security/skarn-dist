@@ -1,0 +1,10 @@
+[Unit]
+Description=Skarn fleet drop
+Documentation=https://getskarn.com/manual/
+
+[Service]
+Type=oneshot
+Environment="SKARN_IDENTITY=__IDENTITY__"
+Environment="SKARN_ORG=__ORG__"
+ExecStart="__SKARN_PATH__" check --hours 24 --project "__PROJECT_SCOPE__" --drop "__DROP_DIR__"
+Nice=10

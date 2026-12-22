@@ -1,0 +1,44 @@
+.TH "SKARN-SEND-SEND" "1" "2026-12-07" "skarn-send 1.1.0" "Skarn Manual"
+.SH NAME
+skarn\-send\-send \- Send this machine's queued drops
+.SH SYNOPSIS
+\fBskarn\-send\fR \fBsend\fR [\-\-no\-delay]
+.SH DESCRIPTION
+Send this machine's queued drops.
+.PP
+Sends every queued drop in this machine's drop directory, after the start
+delay unless it is the first send after join.
+.SH OPTIONS
+.TP
+\fB\-\-drop\-dir\fR \fIdir\fR
+The directory skarn check \-\-drop writes into. The sender reads only the
+subdirectory named for its own identity. Default: the drops directory inside
+the state directory.
+.TP
+\fB\-\-no\-delay\fR
+Send at once instead of waiting the machine's start delay.
+.TP
+\fB\-\-state\-dir\fR \fIdir\fR
+The sender's state directory, created 0700. Default:
+$XDG_STATE_HOME/skarn\-send when it is absolute, else
+~/.local/state/skarn\-send; ~/Library/Application Support/skarn\-send on
+macOS; %LOCALAPPDATA%\eskarn\-send on Windows.
+.SH FILES
+.TP
+\fB<state\-dir>/state\fR
+The enrolment and the record of sent runs, mode 0600, replaced atomically.
+.TP
+\fB<state\-dir>/key/\fR
+On Linux and other POSIX systems, the signing key as a 0600 file; on Windows,
+the key protected for the user with DPAPI. On macOS the key is a login
+keychain item instead.
+.TP
+\fB<drop\-dir>/<identity>/<run>.json\fR
+The queued drops. The sender reads regular files only, follows no link and
+deletes nothing.
+.SH "SEE ALSO"
+skarn\-send(1)
+.SH COPYRIGHT
+Copyright (c) 2026 Skarn Software OÜ. All rights reserved. Skarn is
+proprietary software; see the LICENSE distributed with the binary and
+https://getskarn.com.

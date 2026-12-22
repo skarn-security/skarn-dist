@@ -1,0 +1,23 @@
+{
+ "schemaVersion": 3,
+ "runId": "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f",
+ "generatedAt": "2026-07-31T06:55:00Z",
+ "skarnVersion": "0.30.0",
+ "identity": "mira.jelen",
+ "org": "Halite Group (fixture)",
+ "host": "mira-air",
+ "window": 24,
+ "scope": {"projects": ["basalt-etl"], "resolved": ["basalt-etl"]},
+ "riskScore": 12,
+ "severity": {"critical": 0, "high": 0, "medium": 1, "low": 1},
+ "findings": 2,
+ "chains": 0,
+ "crossSessionChains": 0,
+ "sessions": 2,
+ "tools": ["codex"],
+ "lastActivity": "2026-07-30T21:14:52Z",
+ "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+ "guardMode": "audit",
+ "topExposure": {"rule": "generic-api-key", "severity": "medium", "secret": "****", "project": "basalt-etl"},
+ "reserved": {"egress": []}
+}

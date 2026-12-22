@@ -1,4 +1,4 @@
-.TH "SKARN-SETUP" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
+.TH "SKARN-SETUP" "1" "2026-06-23" "skarn 1.1.0" "Skarn Manual"
 .SH NAME
 skarn\-setup \- Wire the guard hook into detected assistants, then self\-test
 it
@@ -406,15 +406,20 @@ store exists that vet cannot identify; a store relocated by an override never
 stops a hook from being rated.
 .TP
 \fB.clinerules/hooks/\fR
-Cline's shared workspace hook directory, read by the extension and the CLI.
-Setup writes PreToolUse and UserPromptSubmit here with \-\-scope project, or
-PreToolUse.ps1 and UserPromptSubmit.ps1 on Windows. Doctor reads it as a peer
-of both user directories and .cline/hooks/.
+Cline's shared workspace hook directory, read by the extension and the CLI,
+and from extension 4.1.29 and CLI 3.0.77 only while the folder is on Cline's
+trust list. Setup writes PreToolUse and UserPromptSubmit here with \-\-scope
+project, or PreToolUse.ps1 and UserPromptSubmit.ps1 on Windows. Doctor reads
+it as a peer of both user directories and .cline/hooks/, and, for a runtime
+with the trust gate, counts it as protection only while the folder is on that
+list.
 .TP
 \fB.cline/hooks/\fR
-Cline's CLI\-only workspace hook directory. Doctor reads each file as a peer
-of the other three hook directories; any cancel wins. Setup writes project
-hooks only to .clinerules/hooks/.
+Cline's CLI\-only workspace hook directory, read from CLI 3.0.77 only while
+the folder is on Cline's trust list. Doctor reads each file as a peer of the
+other three hook directories; any cancel wins, and, for a CLI with the trust
+gate, the directory counts as protection only while the folder is on that
+list. Setup writes project hooks only to .clinerules/hooks/.
 .TP
 \fB~/.kiro/hooks/skarn.json\fR
 The Kiro CLI's user hook file for skarn, a v1 document whose hooks array runs

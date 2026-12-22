@@ -1,0 +1,174 @@
+{
+ "schemaVersion": 4,
+ "org": "Halite Group (fixture)",
+ "generatedAt": "__GENERATED_AT__",
+ "staleAfterDays": 7,
+ "machines": [
+  {
+   "identity": "petra.kalan",
+   "host": "petra-mbp",
+   "org": "Halite Group (fixture)",
+   "unit": "engineering",
+   "scopeDeclared": [
+    "gabbro-console"
+   ],
+   "riskScore": 61,
+   "severity": {
+    "critical": 1,
+    "high": 2,
+    "medium": 0,
+    "low": 3
+   },
+   "findings": 6,
+   "chains": 1,
+   "crossSessionChains": 0,
+   "lastScan": "2026-07-31T07:45:00Z",
+   "guardMode": "enforce",
+   "topExposure": {
+    "rule": "aws-secret-access-key",
+    "severity": "critical",
+    "secret": "w****EY",
+    "project": "gabbro-console"
+   },
+   "sessions": 9,
+   "tools": [
+    "claude",
+    "codex"
+   ],
+   "projects": [
+    "gabbro-console"
+   ],
+   "lastActivity": "2026-07-30T18:02:11Z",
+   "weekly": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    1,
+    0,
+    3
+   ]
+  },
+  {
+   "identity": "mira.jelen",
+   "host": "mira-air",
+   "org": "Halite Group (fixture)",
+   "scopeDeclared": [
+    "basalt-etl"
+   ],
+   "riskScore": 12,
+   "severity": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "low": 1
+   },
+   "findings": 2,
+   "chains": 0,
+   "crossSessionChains": 0,
+   "lastScan": "2026-07-31T06:55:00Z",
+   "guardMode": "audit",
+   "topExposure": {
+    "rule": "generic-api-key",
+    "severity": "medium",
+    "secret": "****",
+    "project": "basalt-etl"
+   },
+   "sessions": 2,
+   "tools": [
+    "codex"
+   ],
+   "projects": [
+    "basalt-etl"
+   ],
+   "lastActivity": "2026-07-30T21:14:52Z",
+   "weekly": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "identity": "sanjin.oreb",
+   "host": "sanjin-thinkpad",
+   "org": "Halite Group (fixture)",
+   "scopeDeclared": [
+    "/srv/clients/halite"
+   ],
+   "riskScore": 0,
+   "severity": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0
+   },
+   "findings": 0,
+   "chains": 0,
+   "crossSessionChains": 0,
+   "lastScan": "2026-07-31T07:50:00Z",
+   "guardMode": "enforce",
+   "sessions": 4,
+   "tools": [
+    "claude",
+    "cursor"
+   ],
+   "projects": [
+    "pumice-docs",
+    "tuff-pipeline"
+   ],
+   "lastActivity": "2026-07-30T16:31:04Z",
+   "weekly": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "auditorView": {
+  "sarif": {
+   "findings": 8,
+   "chains": 1
+  },
+  "guardBlock": {
+   "event": "PreToolUse Bash",
+   "summary": "claude PreToolUse Bash denied before it executed: critical aws-secret-access-key",
+   "decision": "deny",
+   "reason": "skarn-guard: aws-secret-access-key (w****EY)"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "session": {
+    "type": "compliance_local_session",
+    "id": "clls_01HZ00000000000000EMPTY1",
+    "organization_uuid": "9a1e0000-0000-0000-0000-000000000000",
+    "workspace_id": "wrkspc_01HZ0000000000000000WSA1",
+    "user": {
+      "id": "user_01HZ0000000000000000USERA",
+      "email_address": null
+    },
+    "product_surface": null,
+    "created_at": "2026-07-09T14:00:00Z",
+    "updated_at": "2026-07-09T14:05:00Z"
+  },
+  "data": [],
+  "next_page": null
+}

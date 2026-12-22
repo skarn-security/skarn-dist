@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "scenario": "truncated-refetch",
+  "auth_header": "x-api-key",
+  "matching": "Routes are tried in array order. A route matches when the method and the path are equal and every key in its query object matches the request query string, where null means the parameter must be absent and a string must be equal. A matched route whose once flag is true is spent and cannot match again. A request matching no route is answered by the route named in fallback.",
+  "fallback": "not-found",
+  "canonical_walk": {
+    "clls_01HZ0000000000000TRUNCAT": [
+      "messages-truncated-default-p1"
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "files_written": 1,
+    "complete": true,
+    "errors": 0,
+    "watermark_advanced": true,
+    "messages_requests": {
+      "clls_01HZ0000000000000TRUNCAT": 2
+    },
+    "final_export": "messages-truncated-max-p1.json"
+  },
+  "routes": [
+    {
+      "name": "list-page-1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {
+        "page": null,
+        "limit": "500"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000035"
+      },
+      "body_file": "list-page-1.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-truncated",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000TRUNCAT",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000036"
+      },
+      "body_file": "session-truncated.json",
+      "once": false
+    },
+    {
+      "name": "messages-truncated-default-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000TRUNCAT/messages",
+      "query": {
+        "page": null,
+        "tool_use_input_max_bytes": "10000",
+        "tool_result_max_bytes": "10000",
+        "order": "asc",
+        "limit": "1000"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000037"
+      },
+      "body_file": "messages-truncated-default-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-truncated-max-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000TRUNCAT/messages",
+      "query": {
+        "page": null,
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1",
+        "order": "asc",
+        "limit": "1000"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000038"
+      },
+      "body_file": "messages-truncated-max-p1.json",
+      "once": false
+    },
+    {
+      "name": "not-found",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {},
+      "status": 404,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000039"
+      },
+      "body_file": "error-404-not-found.json",
+      "once": false
+    }
+  ]
+}

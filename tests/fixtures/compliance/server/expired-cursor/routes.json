@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "scenario": "expired-cursor",
+  "auth_header": "x-api-key",
+  "matching": "Routes are tried in array order. A route matches when the method and the path are equal and every key in its query object matches the request query string, where null means the parameter must be absent and a string must be equal. A matched route whose once flag is true is spent and cannot match again. A request matching no route is answered by the route named in fallback.",
+  "fallback": "not-found",
+  "canonical_walk": {
+    "clls_01HZ000000000000000CHAIN": [
+      "messages-chain-restart-p1",
+      "messages-chain-restart-p2"
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "files_written": 1,
+    "complete": true,
+    "errors": 0,
+    "watermark_advanced": true,
+    "messages_requests": {
+      "clls_01HZ000000000000000CHAIN": 4
+    }
+  },
+  "routes": [
+    {
+      "name": "list-page-1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {
+        "page": null,
+        "limit": "500"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000045"
+      },
+      "body_file": "list-page-1.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-chain",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CHAIN",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000046"
+      },
+      "body_file": "session-chain.json",
+      "once": false
+    },
+    {
+      "name": "messages-chain-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CHAIN/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000047"
+      },
+      "body_file": "messages-chain-p1.json",
+      "once": true
+    },
+    {
+      "name": "error-400-expired-cursor",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CHAIN/messages",
+      "query": {
+        "page": "page_ECCHAIN2",
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 400,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000048"
+      },
+      "body_file": "error-400-expired-cursor.json",
+      "once": false
+    },
+    {
+      "name": "messages-chain-restart-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CHAIN/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000049"
+      },
+      "body_file": "messages-chain-restart-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-chain-restart-p2",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CHAIN/messages",
+      "query": {
+        "page": "page_ECR2",
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000050"
+      },
+      "body_file": "messages-chain-restart-p2.json",
+      "once": false
+    },
+    {
+      "name": "not-found",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {},
+      "status": 404,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000051"
+      },
+      "body_file": "error-404-not-found.json",
+      "once": false
+    }
+  ]
+}

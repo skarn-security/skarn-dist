@@ -1,0 +1,2 @@
+aggregate: rejected vito.arnell (vito-arnell.json): project 'obsidian-vault' in topExposure was not resolved inside the declared scope (basalt-etl)
+aggregate: 1 drop(s) rejected; no aggregate written

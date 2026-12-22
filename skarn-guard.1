@@ -1,5 +1,5 @@
 '\" t
-.TH "SKARN-GUARD" "1" "2026-06-23" "skarn 1.0.1" "Skarn Manual"
+.TH "SKARN-GUARD" "1" "2026-06-23" "skarn 1.1.0" "Skarn Manual"
 .SH NAME
 skarn\-guard \- Pre\-execution hook: read an event on stdin, emit a verdict
 .SH SYNOPSIS
@@ -435,9 +435,9 @@ Event	Fires on	Enforce	Shipped
 \&post_tool_use	\&tool result	\&log only	\&opt\-in
 .TE
 .SS "Antigravity CLI (agy)"
-Audit mode answers allow with the would\-be verdict in the reason. A crashed,
-slow or missing skarn blocks every matched call in either mode, and in enforce
-an event the guard cannot classify is denied.
+Audit mode answers allow with the would\-be verdict in the reason. From agy
+1.5.25 a crashed, slow or missing skarn lets the matched call run in either
+mode, and in enforce an event the guard cannot classify is denied.
 .PP
 .TS
 lB lB lB lB
@@ -603,15 +603,20 @@ store exists that vet cannot identify; a store relocated by an override never
 stops a hook from being rated.
 .TP
 \fB.clinerules/hooks/\fR
-Cline's shared workspace hook directory, read by the extension and the CLI.
-Setup writes PreToolUse and UserPromptSubmit here with \-\-scope project, or
-PreToolUse.ps1 and UserPromptSubmit.ps1 on Windows. Doctor reads it as a peer
-of both user directories and .cline/hooks/.
+Cline's shared workspace hook directory, read by the extension and the CLI,
+and from extension 4.1.29 and CLI 3.0.77 only while the folder is on Cline's
+trust list. Setup writes PreToolUse and UserPromptSubmit here with \-\-scope
+project, or PreToolUse.ps1 and UserPromptSubmit.ps1 on Windows. Doctor reads
+it as a peer of both user directories and .cline/hooks/, and, for a runtime
+with the trust gate, counts it as protection only while the folder is on that
+list.
 .TP
 \fB.cline/hooks/\fR
-Cline's CLI\-only workspace hook directory. Doctor reads each file as a peer
-of the other three hook directories; any cancel wins. Setup writes project
-hooks only to .clinerules/hooks/.
+Cline's CLI\-only workspace hook directory, read from CLI 3.0.77 only while
+the folder is on Cline's trust list. Doctor reads each file as a peer of the
+other three hook directories; any cancel wins, and, for a CLI with the trust
+gate, the directory counts as protection only while the folder is on that
+list. Setup writes project hooks only to .clinerules/hooks/.
 .SH "SEE ALSO"
 skarn(1)
 .SH COPYRIGHT

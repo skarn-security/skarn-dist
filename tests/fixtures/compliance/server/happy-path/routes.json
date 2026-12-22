@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "scenario": "happy-path",
+  "auth_header": "x-api-key",
+  "matching": "Routes are tried in array order. A route matches when the method and the path are equal and every key in its query object matches the request query string, where null means the parameter must be absent and a string must be equal. A matched route whose once flag is true is spent and cannot match again. A request matching no route is answered by the route named in fallback.",
+  "fallback": "not-found",
+  "canonical_walk": {
+    "clls_01HZ000000000000000CHAIN": [
+      "messages-chain-p1",
+      "messages-chain-p2"
+    ],
+    "clls_01HZ000000000000000CLEAN": [
+      "messages-clean-p1"
+    ],
+    "clls_01HZ0000000000000COWORK1": [
+      "messages-cowork-p1"
+    ],
+    "clls_01HZ0000000000000MULTIER": [
+      "messages-tool-result-p1"
+    ],
+    "clls_01HZ00000000000000EMPTY1": [
+      "messages-empty-p1"
+    ],
+    "clls_01HZ00000000000000USERA1": [
+      "messages-user-a-p1"
+    ],
+    "clls_01HZ00000000000000USERB1": [
+      "messages-user-b-p1"
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "files_written": 7,
+    "complete": true,
+    "errors": 0,
+    "watermark_advanced": true,
+    "messages_requests": {
+      "clls_01HZ000000000000000CHAIN": 2,
+      "clls_01HZ000000000000000CLEAN": 1,
+      "clls_01HZ0000000000000COWORK1": 1,
+      "clls_01HZ0000000000000MULTIER": 1,
+      "clls_01HZ00000000000000EMPTY1": 1,
+      "clls_01HZ00000000000000USERA1": 1,
+      "clls_01HZ00000000000000USERB1": 1
+    }
+  },
+  "routes": [
+    {
+      "name": "list-page-1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {
+        "page": null,
+        "limit": "500"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000001",
+        "anthropic-ratelimit-requests-limit": "600",
+        "anthropic-ratelimit-requests-remaining": "599",
+        "anthropic-ratelimit-requests-reset": "2026-07-09T16:00:00Z"
+      },
+      "body_file": "list-page-1.json",
+      "once": false
+    },
+    {
+      "name": "list-page-2",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {
+        "page": "page_HP2",
+        "limit": "500"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000002"
+      },
+      "body_file": "list-page-2.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-clean",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CLEAN",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000003"
+      },
+      "body_file": "session-clean.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-chain",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CHAIN",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000004"
+      },
+      "body_file": "session-chain.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-cowork",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000COWORK1",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000005"
+      },
+      "body_file": "session-cowork.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-tool-result",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000MULTIER",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000006"
+      },
+      "body_file": "session-tool-result.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-empty",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ00000000000000EMPTY1",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000007"
+      },
+      "body_file": "session-empty.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-user-a",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ00000000000000USERA1",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000008"
+      },
+      "body_file": "session-user-a.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-user-b",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ00000000000000USERB1",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000009"
+      },
+      "body_file": "session-user-b.json",
+      "once": false
+    },
+    {
+      "name": "messages-chain-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CHAIN/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000010"
+      },
+      "body_file": "messages-chain-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-chain-p2",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CHAIN/messages",
+      "query": {
+        "page": "page_HPCHAIN2",
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000011"
+      },
+      "body_file": "messages-chain-p2.json",
+      "once": false
+    },
+    {
+      "name": "messages-clean-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000000CLEAN/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000012"
+      },
+      "body_file": "messages-clean-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-cowork-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000COWORK1/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000013"
+      },
+      "body_file": "messages-cowork-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-tool-result-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ0000000000000MULTIER/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000014"
+      },
+      "body_file": "messages-tool-result-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-empty-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ00000000000000EMPTY1/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000015"
+      },
+      "body_file": "messages-empty-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-user-a-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ00000000000000USERA1/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000016"
+      },
+      "body_file": "messages-user-a-p1.json",
+      "once": false
+    },
+    {
+      "name": "messages-user-b-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ00000000000000USERB1/messages",
+      "query": {
+        "page": null,
+        "order": "asc",
+        "limit": "1000",
+        "tool_use_input_max_bytes": "-1",
+        "tool_result_max_bytes": "-1"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000017"
+      },
+      "body_file": "messages-user-b-p1.json",
+      "once": false
+    },
+    {
+      "name": "not-found",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {},
+      "status": 404,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000018"
+      },
+      "body_file": "error-404-not-found.json",
+      "once": false
+    }
+  ]
+}

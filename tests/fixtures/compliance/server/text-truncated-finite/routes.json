@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "scenario": "text-truncated-finite",
+  "auth_header": "x-api-key",
+  "matching": "Routes are tried in array order. A route matches when the method and the path are equal and every key in its query object matches the request query string, where null means the parameter must be absent and a string must be equal. A matched route whose once flag is true is spent and cannot match again. A request matching no route is answered by the route named in fallback.",
+  "fallback": "not-found",
+  "canonical_walk": {
+    "clls_01HZ000000000000TEXTCUT": [
+      "messages-text-truncated-p1"
+    ]
+  },
+  "expect": {
+    "exit": 0,
+    "files_written": 1,
+    "complete": true,
+    "errors": 0,
+    "watermark_advanced": true,
+    "messages_requests": {
+      "clls_01HZ000000000000TEXTCUT": 1
+    }
+  },
+  "routes": [
+    {
+      "name": "list-page-1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {
+        "page": null,
+        "limit": "500"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000031"
+      },
+      "body_file": "list-page-1.json",
+      "once": false
+    },
+    {
+      "name": "retrieve-text-truncated",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000TEXTCUT",
+      "query": {},
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000032"
+      },
+      "body_file": "session-text-truncated.json",
+      "once": false
+    },
+    {
+      "name": "messages-text-truncated-p1",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local/clls_01HZ000000000000TEXTCUT/messages",
+      "query": {
+        "page": null,
+        "tool_use_input_max_bytes": "10000",
+        "tool_result_max_bytes": "10000",
+        "order": "asc",
+        "limit": "1000"
+      },
+      "status": 200,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000033"
+      },
+      "body_file": "messages-text-truncated-p1.json",
+      "once": false
+    },
+    {
+      "name": "not-found",
+      "method": "GET",
+      "path": "/v1/compliance/apps/sessions/local",
+      "query": {},
+      "status": 404,
+      "headers": {
+        "request-id": "req_01HZRT00000000000000000034"
+      },
+      "body_file": "error-404-not-found.json",
+      "once": false
+    }
+  ]
+}

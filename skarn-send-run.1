@@ -1,0 +1,39 @@
+.TH "SKARN-SEND-RUN" "1" "2026-12-07" "skarn-send 1.1.0" "Skarn Manual"
+.SH NAME
+skarn\-send\-run \- Scan this machine and send its queued drops; the scheduler
+starts it
+.SH SYNOPSIS
+\fBskarn\-send\fR \fBrun\fR [\-\-state\-dir <dir>]
+.SH DESCRIPTION
+Scan this machine and send its queued drops; the scheduler starts it.
+.PP
+The system's scheduler starts this command. On a machine with no enrolment it
+first enrols from the invitation file an administrator placed for this user:
+/Library/Application Support/skarn\-send/invites/<login name> on macOS,
+/etc/skarn\-send/invites/<login name> on Linux and other POSIX systems, and
+the skarn\-send\einvites\e<SID> file in the ProgramData folder on Windows. It
+reads that file only when the skarn\-send directory, the invites directory in
+it and the file are not symbolic links, or on Windows reparse points, and both
+directories belong to root, or on Windows to Administrators or SYSTEM, and
+grant no other account more than listing and reading them; on Windows they
+also pass no other account the right to read a file created in them. The file
+itself must belong to the user, or on Windows to Administrators or SYSTEM.
+Only the user and root can read or change it, or on Windows only the user,
+Administrators and SYSTEM. It ignores the file once enrolled. It finds skarn
+beside skarn\-send and runs skarn check on this machine, writing to the
+sender's own drop directory. It then sends every queued drop after the start
+delay. A second run started while one is working exits at once and does
+nothing.
+.SH OPTIONS
+.TP
+\fB\-\-state\-dir\fR \fIdir\fR
+The sender's state directory, created 0700. Default:
+$XDG_STATE_HOME/skarn\-send when it is absolute, else
+~/.local/state/skarn\-send; ~/Library/Application Support/skarn\-send on
+macOS; %LOCALAPPDATA%\eskarn\-send on Windows.
+.SH "SEE ALSO"
+skarn\-send(1)
+.SH COPYRIGHT
+Copyright (c) 2026 Skarn Software OÜ. All rights reserved. Skarn is
+proprietary software; see the LICENSE distributed with the binary and
+https://getskarn.com.
